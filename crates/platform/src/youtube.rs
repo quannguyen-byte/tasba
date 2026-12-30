@@ -1,9 +1,8 @@
-//! Cửa sổ xem YouTube: một cửa sổ Cốc Cốc kiểu app, có hồ sơ riêng nên không lẫn vào các tab đang mở.
-//! Máy không có Cốc Cốc thì dùng Edge.
+//! Cửa sổ xem YouTube: một cửa sổ Cốc Cốc kiểu app, tách khỏi các tab đang mở nhưng dùng chung
+//! hồ sơ nên đã đăng nhập sẵn. Máy không có Cốc Cốc thì dùng Edge.
 //!
 //! Bấm lần đầu thì mở ngay cạnh nút, bấm nữa thì ẩn, bấm nữa thì hiện lại đúng chỗ đang xem.
 
-use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
@@ -44,22 +43,21 @@ pub struct Feel {
     pub close: Curve,
 }
 
-/// Mở, ẩn hoặc hiện lại cửa sổ. `home` là thư mục chứa hồ sơ riêng của nó, `at` là chỗ vừa bấm.
-pub fn toggle(home: &Path, at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
+/// Mở, ẩn hoặc hiện lại cửa sổ. `old` là hồ sơ riêng của các bản trước, `at` là chỗ vừa bấm.
+pub fn toggle(old: &Path, at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
     // Đang mở hoặc đang thu thì bỏ qua lần bấm này, kẻo mở hai cái.
     static BUSY: Mutex<()> = Mutex::new(());
     let Ok(_busy) = BUSY.try_lock() else { return Ok(()) };
-    let Some((exe, profile)) = chosen(home) else { return crate::system::open_url(HOME) };
-    if profile != home
-        && let Some(old) = browser(home).and_then(window)
-    {
-        // Bản trước mở bằng Edge. Đóng nó để không còn một cửa sổ ẩn chạy ngầm mãi.
+    let Some(exe) = chosen() else { return crate::system::open_url(HOME) };
+    let before = former(old);
+    for &(hwnd, _) in windows().iter().filter(|(_, pid)| before.contains(pid)) {
+        // Bản trước dùng hồ sơ riêng. Đóng nó để không còn một cửa sổ ẩn chạy ngầm mãi.
         // SAFETY: Chỉ gửi lệnh đóng tới cửa sổ mang hồ sơ của Tasba.
         unsafe {
-            let _ = PostMessageW(Some(old), WM_CLOSE, WPARAM(0), LPARAM(0));
+            let _ = PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
         }
     }
-    let Some(hwnd) = browser(&profile).and_then(window) else { return open(&exe, &profile, at, feel) };
+    let Some(hwnd) = find(&exe, &before) else { return open(&exe, &before, at, feel) };
     // SAFETY: Chỉ đọc trạng thái hiện.
     let hidden = !unsafe { IsWindowVisible(hwnd) }.as_bool();
     if hidden || crate::taskmgr::is_minimized_or_occluded(hwnd) {
@@ -183,31 +181,32 @@ fn button(at: (i32, i32)) -> RECT {
 
 /// Tình trạng cửa sổ, để thử trên máy thật.
 #[doc(hidden)]
-pub fn state(home: &Path) -> String {
-    let Some((exe, profile)) = chosen(home) else { return "no Coc Coc or Edge".into() };
-    let state = match browser(&profile).map(window) {
-        None => "no browser".into(),
-        Some(None) => "no window".into(),
-        Some(Some(hwnd)) => {
-            let mut r = RECT::default();
-            // SAFETY: Chỉ đọc trạng thái và khung cửa sổ.
-            let shown = unsafe {
-                let _ = GetWindowRect(hwnd, &mut r);
-                IsWindowVisible(hwnd).as_bool()
-            };
-            format!("{} {},{},{},{}", if shown { "shown" } else { "hidden" }, r.left, r.top, r.right, r.bottom)
-        }
-    };
-    format!("{state} ({})", exe.display())
+pub fn state(old: &Path) -> String {
+    let Some(exe) = chosen() else { return "no Coc Coc or Edge".into() };
+    let Some(hwnd) = find(&exe, &former(old)) else { return "no window".into() };
+    let r = frame(hwnd);
+    // SAFETY: Chỉ đọc trạng thái hiện.
+    let shown = unsafe { IsWindowVisible(hwnd) }.as_bool();
+    format!("{} {},{},{},{}", if shown { "shown" } else { "hidden" }, r.left, r.top, r.right, r.bottom)
 }
 
-fn open(exe: &Path, profile: &Path, at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
+/// Đóng riêng cửa sổ này, để thử trên máy thật.
+#[doc(hidden)]
+pub fn close(old: &Path) {
+    if let Some(hwnd) = chosen().and_then(|exe| find(&exe, &former(old))) {
+        // SAFETY: Chỉ gửi lệnh đóng tới đúng cửa sổ YouTube.
+        unsafe {
+            let _ = PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
+        }
+    }
+}
+
+fn open(exe: &Path, before: &[u32], at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
     let (work, scale) = monitor(at.0, at.1).map_or((RECT { left: 0, top: 0, right: 1280, bottom: 720 }, 1.0), |(i, s)| (i.rcWork, s));
     let r = beside(at, work, scale);
     let dip = |v: i32| (v as f32 / scale).round() as i32;
     let mut run = Command::new(exe);
-    run.arg(format!("--app={HOME}")).arg(format!("--user-data-dir={}", profile.display()));
-    run.args(["--no-first-run", "--no-default-browser-check", "--disable-background-mode", "--disable-sync"]);
+    run.arg(format!("--app={HOME}"));
     run.arg(format!("--window-size={},{}", dip(r.right - r.left), dip(r.bottom - r.top)));
     run.arg(format!("--window-position={},{}", dip(r.left), dip(r.top)));
     run.spawn().map(drop).map_err(Error::from)?;
@@ -217,9 +216,9 @@ fn open(exe: &Path, profile: &Path, at: (i32, i32), feel: Option<&Feel>) -> Resu
         cover.run(button(at), r, &feel.open, |_| 0.0);
         Some(cover)
     });
-    for _ in 0..160 {
-        settle(50);
-        if let Some(hwnd) = browser(profile).and_then(window) {
+    for _ in 0..400 {
+        settle(20);
+        if let Some(hwnd) = find(exe, before) {
             // Tham số vị trí của Chromium lệch khi hai màn hình khác tỉ lệ, nên đặt lại bằng pixel thật.
             let (outer, inner) = (frame(hwnd), seen(hwnd));
             shift(
@@ -267,63 +266,73 @@ fn beside((x, y): (i32, i32), work: RECT, scale: f32) -> RECT {
     RECT { left, top, right: left + w, bottom: top + h }
 }
 
-/// Trình duyệt sẽ dùng và hồ sơ của nó. Hai trình duyệt không dùng chung một hồ sơ được.
-fn chosen(home: &Path) -> Option<(PathBuf, PathBuf)> {
-    let find = |tail: &str| {
+fn chosen() -> Option<PathBuf> {
+    [r"CocCoc\Browser\Application\browser.exe", r"Microsoft\Edge\Application\msedge.exe"].iter().find_map(|tail| {
         ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]
             .iter()
             .filter_map(std::env::var_os)
             .map(|root| Path::new(&root).join(tail))
             .find(|path| path.is_file())
+    })
+}
+
+/// Tiến trình đang giữ hồ sơ riêng của các bản trước. Trình duyệt nhân Chromium luôn có một cửa sổ ẩn
+/// mang tên thư mục hồ sơ.
+fn former(old: &Path) -> Vec<u32> {
+    let holder = |profile: PathBuf| {
+        let name = HSTRING::from(profile.as_os_str());
+        let mut pid = 0;
+        // SAFETY: Chuỗi sống suốt lời gọi, `pid` là biến cục bộ.
+        unsafe {
+            let hwnd = FindWindowExW(Some(HWND_MESSAGE), None, w!("Chrome_MessageWindow"), &name).ok()?;
+            GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        }
+        (pid != 0).then_some(pid)
     };
-    find(r"CocCoc\Browser\Application\browser.exe")
-        .map(|exe| (exe, home.with_file_name("youtube-coccoc")))
-        .or_else(|| find(r"Microsoft\Edge\Application\msedge.exe").map(|exe| (exe, home.to_path_buf())))
+    [old.to_path_buf(), old.with_file_name("youtube-coccoc")].into_iter().filter_map(holder).collect()
 }
 
-/// Tiến trình đang giữ hồ sơ này. Trình duyệt nhân Chromium luôn có một cửa sổ ẩn mang tên thư mục hồ sơ
-/// để lần mở sau tìm ra, nên cách này đúng cả khi Tasba vừa khởi động lại.
-fn browser(profile: &Path) -> Option<u32> {
-    let name = HSTRING::from(profile.as_os_str());
-    let mut pid = 0;
-    // SAFETY: Chuỗi sống suốt lời gọi, `pid` là biến cục bộ.
+/// Cửa sổ YouTube của trình duyệt này. Cửa sổ mở bằng `--app` mang mã app có tên trang, cửa sổ thường thì không,
+/// nên tìm ra cả khi Tasba vừa khởi động lại và không bao giờ đụng cửa sổ khác.
+fn find(exe: &Path, before: &[u32]) -> Option<HWND> {
+    windows().into_iter().filter(|(_, pid)| !before.contains(pid)).find_map(|(hwnd, pid)| {
+        let ours = crate::apps::window_aumid(hwnd).is_some_and(|id| is_app(&id))
+            && crate::apps::query_exe_and_start(pid)
+                .is_some_and(|(path, _)| exe.to_string_lossy().eq_ignore_ascii_case(&path));
+        ours.then_some(hwnd)
+    })
+}
+
+fn is_app(id: &str) -> bool {
+    id.to_lowercase().contains("www.youtube.com")
+}
+
+/// Mọi cửa sổ chính của trình duyệt nhân Chromium, kèm tiến trình của nó.
+fn windows() -> Vec<(HWND, u32)> {
+    let mut all: Vec<(HWND, u32)> = Vec::new();
+    // SAFETY: `all` sống suốt lời gọi đồng bộ.
     unsafe {
-        let hwnd = FindWindowExW(Some(HWND_MESSAGE), None, w!("Chrome_MessageWindow"), &name).ok()?;
-        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        let _ = EnumWindows(Some(look), LPARAM((&raw mut all) as isize));
     }
-    (pid != 0).then_some(pid)
-}
-
-struct Search {
-    pid: u32,
-    found: Option<HWND>,
-}
-
-fn window(pid: u32) -> Option<HWND> {
-    let mut search = Search { pid, found: None };
-    // SAFETY: `search` sống suốt lời gọi đồng bộ. Hàm gọi lại trả về sai để dừng sớm nên bỏ qua lỗi.
-    unsafe {
-        let _ = EnumWindows(Some(look), LPARAM((&raw mut search) as isize));
-    }
-    search.found
+    all
 }
 
 unsafe extern "system" fn look(hwnd: HWND, data: LPARAM) -> BOOL {
-    // SAFETY: `data` trỏ tới `Search` trên ngăn xếp của `window`, các hàm khác chỉ đọc cửa sổ.
+    // SAFETY: `data` trỏ tới danh sách trên ngăn xếp của `windows`, các hàm khác chỉ đọc cửa sổ.
     unsafe {
-        let search = &mut *(data.0 as *mut Search);
-        let mut pid = 0;
-        GetWindowThreadProcessId(hwnd, Some(&mut pid));
-        if pid != search.pid || GetWindow(hwnd, GW_OWNER).is_ok_and(|owner| !owner.is_invalid()) {
-            return true.into();
-        }
+        let all = &mut *(data.0 as *mut Vec<(HWND, u32)>);
         let mut class = [0u16; 32];
         let len = GetClassNameW(hwnd, &mut class) as usize;
-        let mut r = RECT::default();
-        let sized = GetWindowRect(hwnd, &mut r).is_ok() && r.right - r.left > 100 && r.bottom - r.top > 20;
-        if String::from_utf16_lossy(&class[..len]) == "Chrome_WidgetWin_1" && sized && !title(hwnd).is_empty() {
-            search.found = Some(HWND(hwnd.0.cast::<c_void>()));
-            return false.into();
+        if String::from_utf16_lossy(&class[..len]) != "Chrome_WidgetWin_1"
+            || GetWindow(hwnd, GW_OWNER).is_ok_and(|owner| !owner.is_invalid())
+        {
+            return true.into();
+        }
+        let r = frame(hwnd);
+        if r.right - r.left > 100 && r.bottom - r.top > 20 && !title(hwnd).is_empty() {
+            let mut pid = 0;
+            GetWindowThreadProcessId(hwnd, Some(&mut pid));
+            all.push((hwnd, pid));
         }
     }
     true.into()
@@ -358,7 +367,8 @@ fn pause(window: &str) -> Result<()> {
 
 fn plays_in(source: &str, song: &str, window: &str) -> bool {
     let source = source.to_lowercase();
-    ["coccoc", "msedge"].iter().any(|b| source.contains(b)) && !song.trim().is_empty() && window.contains(song.trim())
+    // Cốc Cốc tự xưng là "Browser.…".
+    ["browser.", "coccoc", "msedge"].iter().any(|b| source.contains(b)) && !song.trim().is_empty() && window.contains(song.trim())
 }
 
 #[cfg(test)]
@@ -370,9 +380,17 @@ mod tests {
         let window = "(3) Bài hát mới - YouTube";
         assert!(plays_in("MSEdge", "Bài hát mới", window));
         assert!(plays_in("CocCoc", "Bài hát mới", window));
+        assert!(plays_in("Browser.3A35KGFM", "Bài hát mới", window));
         assert!(!plays_in("MSEdge", "Video khác", window));
         assert!(!plays_in("MSEdge", " ", window));
         assert!(!plays_in("Chrome", "Bài hát mới", window));
+    }
+
+    #[test]
+    fn only_the_app_window_counts_as_ours() {
+        assert!(is_app("Browser.www.youtube.com_/"));
+        assert!(!is_app("Browser.3A35KGFM"));
+        assert!(!is_app("CocCoc._mail.google.com__.Default"));
     }
 
     #[test]

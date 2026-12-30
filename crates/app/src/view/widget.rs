@@ -23,7 +23,7 @@ use super::{Cx, digits, ellipsis};
 /// Bề rộng phần trong của thẻ.
 pub const W: f32 = 350.0;
 const GAP: f32 = 8.0;
-/// Plugin này bấm vào là mở cửa sổ xem, không cần khoá. Có khoá thì hiện thêm số người đăng ký.
+/// Plugin này bấm vào là mở cửa sổ xem, không cần khoá.
 pub(super) const YOUTUBE: WidgetId = "youtube";
 const HOVER: Color = WHITE.alpha(0.07);
 const CHIP: Color = WHITE.alpha(0.12);
@@ -53,6 +53,15 @@ pub(super) fn glyph(cx: &Cx, g: &Glyph, size: f32) -> Node<Action> {
 
 // ---- Trên thanh ----
 
+/// Nút phát tròn đỏ thay cho logo cũ.
+fn youtube_mark(size: f32) -> Node<Action> {
+    row([icon("f-play", (size * 0.56).round()).color(WHITE)])
+        .size(size, size)
+        .center()
+        .bg(Color::rgb(0xff0033))
+        .radius(size * 0.5)
+}
+
 /// Phần trong của cụm. `None` khi không còn tiện ích này, ví dụ plugin vừa bị xoá.
 pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
     let face = cx.app.face(id)?;
@@ -75,13 +84,17 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
     {
         let dim = |s: &str| text(s, 14.5, 500).color(MUTED);
         match p.state {
-            _ if id == YOUTUBE => kids.push(text("YouTube", 14.5, 600)),
             PluginState::NeedsSetup => kids.push(dim(t!("Bấm để thiết lập", "Click to set up"))),
             PluginState::Failed(_) => kids.push(dim(t!("lỗi", "error"))),
             _ => {}
         }
     }
-    kids.extend(face.chip.iter().enumerate().map(|(i, b)| bit(cx, id, i, b)));
+    if id == YOUTUBE {
+        // Đây là nút mở cửa sổ xem, số người đăng ký chỉ hiện trong bảng.
+        kids = vec![youtube_mark(18.0), text("YouTube", 14.5, 600)];
+    } else {
+        kids.extend(face.chip.iter().enumerate().map(|(i, b)| bit(cx, id, i, b)));
+    }
     let place = find(id).and_then(|i| i.page).map_or(Place::Card(pilune_core::msg::Card::Widget(id)), Place::Panel);
     let click = if id == YOUTUBE {
         Action::YouTube
@@ -101,7 +114,7 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
         } else if let Some(value) = face.chip.iter().find_map(|bit| match bit {
             Bit::Number(s) | Bit::Text(s, _) if !s.is_empty() => Some(s),
             _ => None,
-        }) {
+        }).filter(|_| id != YOUTUBE) {
             parts.push(super::ellipsis(value, 11., 550).max_w(cx.thickness() - 6.).color(WHITE));
         }
         return Some(col(parts).align(Align::Center).gap(2.).button(name, click));
@@ -111,6 +124,9 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
 
 /// Icon của một tiện ích, một ô của pill hay một plugin.
 pub(super) fn badge(cx: &Cx, id: &str, size: f32) -> Node<Action> {
+    if id == YOUTUBE {
+        return youtube_mark(size);
+    }
     if id == "subscriptions"
         && let Some(mark) = super::billing::next_logo(cx, size)
     {

@@ -1424,6 +1424,7 @@ impl Shell {
             _ => {}
         }
         let old = matches!(msg, Msg::Event(Event::Config(_))).then(|| self.app.config.clone());
+        let language = self.app.config.appearance.language;
         let shown: Option<HashSet<WindowId>> = matches!(msg, Msg::Event(Event::Apps(_))).then(|| {
             self.app.apps.iter().flat_map(|a| &a.windows).filter(|w| !w.minimized).map(|w| w.id).collect()
         });
@@ -1449,6 +1450,9 @@ impl Shell {
         });
         if let Some(old) = old {
             self.config_changed(&old, effects);
+        } else if self.app.config.appearance.language != language {
+            // Chọn trong Cài đặt thì cấu hình đổi ngay, nên lúc file đọc lại không còn khác để nhận ra.
+            self.language_changed();
         }
     }
 
@@ -1535,14 +1539,19 @@ impl Shell {
         changed
     }
 
+    fn language_changed(&mut self) {
+        apply_language(&self.app.config);
+        self.clear_frames();
+        // Chữ của plugin dịch lúc đọc file.
+        self.src.plugins.ask(&settings::Ask::Reload);
+    }
+
     fn config_changed(&mut self, old: &Config, effects: &mut Vec<Effect>) {
         if old.terminal != self.app.config.terminal || old.bar.position != self.app.config.bar.position || old.bar.screen_edges != self.app.config.bar.screen_edges { self.term_config_changed(); }
         let hidden = self.src.hidden.is_some();
         if self.app.config.appearance != old.appearance || self.app.config.color != old.color {
-            apply_language(&self.app.config);
             if self.app.config.appearance.language != old.appearance.language {
-                // Chữ của plugin dịch lúc đọc file.
-                self.src.plugins.ask(&settings::Ask::Reload);
+                self.language_changed();
             }
             apply_look_ui(&self.ui, &self.app.config);
             if (self.app.config.appearance.glass != old.appearance.glass

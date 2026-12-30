@@ -17,4 +17,6 @@ Install the `x86_64-pc-windows-gnullvm` Rust toolchain and [llvm-mingw](https://
 
 The executable is `target\release\tasba.exe`.
 
+**One-file installer:** `powershell -File tools\package.ps1` on Windows, or `tools/package.sh` on Linux with llvm-mingw and `windres` on `PATH` and the three variables above set. Both write `dist/Tasba-Setup.exe`.
+
 Checks: `cargo test -p pilune-core -p pilune-platform -p pilune-ui -p pilune` and `cargo clippy` with the same packages. Some tests need an interactive desktop. The vendored `snow-stitch-images` tests are not runnable here, because their extra development dependencies are not included.

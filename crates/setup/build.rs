@@ -23,9 +23,21 @@ fn main() {
     }
 
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() != Ok("msvc") {
+        gnu(dir, &app_res);
         return;
     }
     println!("cargo:rustc-link-arg-bins={}", app_res.display());
     println!("cargo:rustc-link-arg-bins=/MANIFEST:EMBED");
     println!("cargo:rustc-link-arg-bins=/MANIFESTINPUT:{dir}/setup.manifest");
+}
+
+/// Trình liên kết GNU không có `/MANIFESTINPUT` nên manifest đi qua `windres`.
+fn gnu(dir: &str, app_res: &Path) {
+    let out = std::env::var("OUT_DIR").unwrap();
+    let (rc, obj) = (format!("{out}/manifest.rc"), format!("{out}/manifest.o"));
+    std::fs::write(&rc, format!("1 24 \"{}/setup.manifest\"\n", dir.replace('\\', "/"))).unwrap();
+    let ok = std::process::Command::new("windres").args([&rc, "-O", "coff", "-o", &obj]).status().is_ok_and(|s| s.success());
+    assert!(ok, "windres is needed to build Tasba with a GNU toolchain");
+    println!("cargo:rustc-link-arg-bins={obj}");
+    println!("cargo:rustc-link-arg-bins={}", app_res.display());
 }

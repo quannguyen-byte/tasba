@@ -13,7 +13,7 @@ Changes from Pilune 0.1.6:
 - **Low battery:** optional flash above the bar for headphones, mice and keyboards at 10%, and battery readings for ATK N9 headsets.
 - **Calendar:** clicking the time or date on the bar opens the month calendar.
 - **Name:** the app, its program files and its data folder are called Tasba. On its first run it copies the settings and data of an installed Pilune and takes over starting with Windows; Pilune's own files stay as they are. It never updates itself from Pilune's releases.
-- **VPN tile:** turns an already installed WireGuard tunnel service named `pilune-usa` on and off. No configuration or key is included.
+- **VPN tile:** turns an already installed WireGuard tunnel service named `pilune-usa` on and off. No configuration or key is included. `tools/vpn/Cai-VPN-USA.cmd` sets that tunnel up from your own WireGuard `.conf` file (one admin prompt); `Go-VPN-USA.cmd` removes it.
 - **Build:** can be compiled with the GNU/LLVM Windows toolchain (`x86_64-pc-windows-gnullvm`), see [BUILDING.md](BUILDING.md).
 
 The README below is adapted from the original: only the name and links were changed. The film, pictures and measurements were made with Pilune by its author. There is no ready-made installer for Tasba yet, so build it from source.

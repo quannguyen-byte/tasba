@@ -171,7 +171,7 @@ Every animation below is Tasba drawing its own interface. Almost everything can 
 
 - Print Screen, a shortcut of your own, or a button. Drag an area, click a window or take the full screen.
 - Arrow, rectangle, pen, text, numbers, mosaic and highlighter, with undo and redo.
-- Scrolling capture: pick a region, scroll, and Tasba joins it into one long image.
+- Scrolling capture: pick a region, scroll, and Tasba joins it into one long image. Switch between normal and scrolling with Tab or the switch at the top of the screen. The shortcut setting takes two, such as `Win+S, Win+Alt+S`.
 - Get text from the image with Windows OCR. Name the file from its content, if you turn that on.
 - History of the last 20. Resize or convert to JPEG or PNG, without GPS metadata.
 

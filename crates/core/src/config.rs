@@ -1791,7 +1791,7 @@ folder = \"\"
 tool = \"pilune\"
 # Print Screen opens Tasba's screenshot tool.
 print_screen = false
-# For example \"Ctrl+Shift+S\". Empty is off.
+# For example \"Ctrl+Shift+S\", or two like \"Win+S, Win+Alt+S\". Empty is off.
 shortcut = \"\"
 # Where screenshots go. Empty is Pictures\\Tasba.
 folder = \"\"

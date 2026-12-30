@@ -3751,6 +3751,10 @@ fn switch_group(cx: &Cx, s: &Settings) -> Vec<N> {
 }
 fn keys(cx: &Cx, _s: &Settings) -> Vec<N> {
     let k = &cx.app.config.keys;
+    let shot = &cx.app.config.screenshot;
+    let win_s = pilune_core::snap::parse_shortcut("Win+S");
+    let snap_on_win_s =
+        shot.tool == SnapTool::Pilune && pilune_core::snap::parse_shortcuts(&shot.shortcut).contains(&win_s);
     vec![group(
         t!("Phím tắt", "Shortcuts"),
         vec![
@@ -3766,7 +3770,11 @@ fn keys(cx: &Cx, _s: &Settings) -> Vec<N> {
                 cx,
                 &["Win", "S"],
                 t!("Tìm kiếm", "Search"),
-                t!("Mở Start để gõ ngay, Win+Q cũng vậy", "Open Start ready to type, also with Win+Q"),
+                if snap_on_win_s {
+                    t!("Win+S đang dùng để chụp màn hình, Win+Q vẫn tìm kiếm", "Win+S takes screenshots, Win+Q still searches")
+                } else {
+                    t!("Mở Start để gõ ngay, Win+Q cũng vậy", "Open Start ready to type, also with Win+Q")
+                },
                 k.win_s,
                 "keys",
                 "win_s",
@@ -3959,7 +3967,7 @@ fn capture(cx: &Cx, s: &Settings) -> Vec<N> {
                 s,
                 (spec(109).title)(),
                 &ch.shortcut,
-                t!("Ví dụ Ctrl+Shift+S, để trống là tắt", "E.g. Ctrl+Shift+S, blank for off"),
+                t!("Ví dụ Win+S, Win+Alt+S. Để trống là tắt", "E.g. Win+S, Win+Alt+S. Blank for off"),
                 Slot::Text("screenshot".into(), "shortcut".into()),
             ),
             editable(

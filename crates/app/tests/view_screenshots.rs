@@ -11,7 +11,7 @@ static SERIAL: Mutex<()> = Mutex::new(());
 
 use pilune::snap::SnapOverlay;
 use pilune::view::snap::{
-    ScrollCmd, ScrollNote, ToolbarCmd, compose_editing, compose_selection, render_export, scroll_panel, toolbar,
+    ScrollCmd, ScrollNote, ToolbarCmd, compose_editing, compose_selection, place_mode_switch, render_export, scroll_panel, toolbar,
 };
 use pilune::view::{self, Cx};
 use pilune_core::app::Pill;
@@ -102,6 +102,27 @@ fn maybe_save(name: &str, bmp: &Bitmap) {
     if let Ok(dir) = std::env::var("PILUNE_OUT") {
         let out = Path::new(&dir).join(format!("{name}.png"));
         save_png(bmp, &out).unwrap();
+    }
+}
+
+#[test]
+fn the_switch_under_the_hint_picks_normal_or_scrolling_capture() {
+    let _guard = SERIAL.lock().unwrap();
+    let ink = Ink::new().unwrap();
+    let accent = Color::rgb(0x8ab4ff);
+    let view = Rect { x: -1280, y: 0, w: 1280, h: 720 };
+    let mon = MonitorInfo { rect: view, scale: 1.0, hz: 60 };
+    let shots = vec![MonitorShot { info: mon.clone(), bitmap: synthetic_desktop(1280, 720) }];
+    let mut sel = SelectionState::new(vec![mon], vec![]);
+    sel.pointer_move(-900, 400);
+    for scroll in [false, true] {
+        let mut bmp = compose_selection(&shots, &sel, &ink, accent, view, 1.0);
+        let hit = place_mode_switch(&mut bmp, &ink, accent, None, scroll, view, 1.0);
+        maybe_save(if scroll { "snap-mode-scroll" } else { "snap-mode-normal" }, &bmp);
+        let (r, y) = (hit.rect, hit.rect.y + hit.rect.h / 2);
+        assert_eq!(hit.hit_at(r.x + 30, y), Some(ToolbarCmd::Mode(false)));
+        assert_eq!(hit.hit_at(r.x + r.w - 70, y), Some(ToolbarCmd::Mode(true)));
+        assert_eq!(hit.hit_at(r.x + r.w / 2, r.y + r.h + 20), None);
     }
 }
 

@@ -173,6 +173,8 @@ pub struct Want {
     pub numbers: bool,
     pub prtsc: bool,
     pub snap: Option<Shortcut>,
+    /// Phím chụp thứ hai. Không gửi sang trợ thủ, nên app quản trị ở trước thì chỉ phím đầu chạy.
+    pub snap_more: Option<Shortcut>,
     pub chat: Option<Shortcut>,
 }
 
@@ -193,6 +195,7 @@ impl Want {
             || self.numbers
             || self.prtsc
             || self.snap.is_some()
+            || self.snap_more.is_some()
             || self.chat.is_some()
     }
 }
@@ -465,7 +468,11 @@ impl Machine {
             return if ui_alive() { block(Hot::TaskManager) } else { PASS };
         }
         // Phím người dùng tự đặt thắng phím có sẵn.
-        for (shortcut, hot) in [(self.want.snap, Hot::Snap), (self.want.chat, Hot::Chat)] {
+        for (shortcut, hot) in [
+            (self.want.snap, Hot::Snap),
+            (self.want.snap_more, Hot::Snap),
+            (self.want.chat, Hot::Chat),
+        ] {
             if let Some(sc) = shortcut
                 && vk.0 == sc.vk
                 && mods
@@ -1244,6 +1251,7 @@ mod tests {
         numbers: true,
         prtsc: false,
         snap: None,
+        snap_more: None,
         chat: None,
     };
     #[test]
@@ -2019,6 +2027,16 @@ mod tests {
         with_win.down(VK_LWIN);
         with_win.down(VK_LSHIFT);
         assert_eq!(with_win.down(s), Out { mask: Mask::Key, ..block(Hot::Snap) });
+
+        // Win+S để chụp thắng Win+S tìm kiếm, Win+Q vẫn tìm kiếm.
+        let [snap, snap_more] = pilune_core::snap::parse_shortcuts("Win+S, Win+Alt+S");
+        let press = |keys: &[VIRTUAL_KEY]| {
+            let mut b = Board::new(Want { snap, snap_more, win_s: true, ..Want::default() });
+            keys.iter().map(|&k| b.down(k)).last().unwrap().hot
+        };
+        assert_eq!(press(&[VK_LWIN, VK_S]), Some(Hot::Snap));
+        assert_eq!(press(&[VK_LWIN, VK_LMENU, VK_S]), Some(Hot::Snap));
+        assert_eq!(press(&[VK_LWIN, VK_Q]), Some(Hot::Search));
         assert_eq!(with_win.up(s), BLOCK);
         with_win.up(VK_LSHIFT);
         with_win.up(VK_LWIN);

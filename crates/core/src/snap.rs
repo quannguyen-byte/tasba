@@ -63,6 +63,12 @@ pub fn parse_shortcut(text: &str) -> Option<Shortcut> {
     Some(Shortcut { ctrl, alt, shift, win, vk: code })
 }
 
+/// Tối đa hai phím tắt cách nhau bằng dấu phẩy, ví dụ `"Win+S, Win+Alt+S"`. Phần không đọc được thì bỏ qua.
+pub fn parse_shortcuts(text: &str) -> [Option<Shortcut>; 2] {
+    let mut found = text.split(',').filter_map(parse_shortcut);
+    [found.next(), found.next()]
+}
+
 /// Trả `(virtual_key, cho_phep_khong_can_phim_phu)`.
 fn parse_key_token(tok: &str) -> Option<(u16, bool)> {
     if tok.len() == 1 {
@@ -1313,6 +1319,9 @@ mod tests {
         assert_eq!(parse_shortcut("S"), None);
         assert_eq!(parse_shortcut(""), None);
         assert_eq!(parse_shortcut("Ctrl+"), None);
+        assert_eq!(parse_shortcuts("Win+S, Win+Alt+S"), [parse_shortcut("Win+S"), parse_shortcut("Win+Alt+S")]);
+        assert_eq!(parse_shortcuts("Ctrl+Shift+S"), [parse_shortcut("Ctrl+Shift+S"), None]);
+        assert_eq!(parse_shortcuts(""), [None, None]);
     }
 
     #[test]

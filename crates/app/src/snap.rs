@@ -18,7 +18,7 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetKeyState, ReleaseCapture, SetCapture, SetFocus, VK_BACK, VK_CONTROL, VK_ESCAPE, VK_RETURN, VK_SHIFT,
+    GetKeyState, ReleaseCapture, SetCapture, SetFocus, VK_BACK, VK_CONTROL, VK_ESCAPE, VK_RETURN, VK_SHIFT, VK_TAB,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, GetCursorPos, GetForegroundWindow, GetWindowRect,
@@ -60,6 +60,8 @@ struct OverlayState {
     base_crop: Option<Bitmap>,
     editor: Editor,
     drawing: bool,
+    /// Đang giữ chuột để chọn vùng.
+    dragging: bool,
     /// Đang chụp màn hình thật, không phải mở lại ảnh cũ: mới chụp cuộn được.
     live: bool,
     /// Chọn vùng xong là chuyển sang chụp cuộn, không qua phần vẽ.
@@ -232,6 +234,7 @@ impl SnapOverlay {
                 base_crop,
                 editor: Editor::default(),
                 drawing: false,
+                dragging: false,
                 live,
                 scroll: false,
                 hovered_cmd: None,
@@ -327,9 +330,11 @@ fn paint_overlay(hwnd: HWND) {
                     blit_bitmap(hdc, mr.x - bounds.x, mr.y - bounds.y, &bmp);
                 }
             } else {
+                st.toolbar_hit = None;
+                let (cx, cy) = st.sel.cursor;
                 for shot in &st.shots {
                     let mr = shot.info.rect;
-                    let bmp = snap_view::compose_selection(
+                    let mut bmp = snap_view::compose_selection(
                         &st.shots,
                         &st.sel,
                         &st.ink,
@@ -337,6 +342,17 @@ fn paint_overlay(hwnd: HWND) {
                         mr,
                         shot.info.scale.max(1.0),
                     );
+                    if !st.dragging && pilune_core::snap::rect_contains(mr, cx, cy) {
+                        st.toolbar_hit = Some(snap_view::place_mode_switch(
+                            &mut bmp,
+                            &st.ink,
+                            st.accent,
+                            st.hovered_cmd,
+                            st.scroll,
+                            mr,
+                            shot.info.scale.max(1.0),
+                        ));
+                    }
                     blit_bitmap(hdc, mr.x - bounds.x, mr.y - bounds.y, &bmp);
                 }
             }
@@ -437,6 +453,10 @@ fn run_toolbar_cmd(cmd: ToolbarCmd) {
             ToolbarCmd::Ocr => st.export_bitmap().map(|(b, _)| Next::Finish(SnapOut::Ocr(b))),
             ToolbarCmd::Pin => st.export_bitmap().map(|(bitmap, region)| Next::Finish(SnapOut::Pin { bitmap, region })),
             ToolbarCmd::Scroll => st.sel.region.map(|r| Next::Finish(SnapOut::Scroll(r))),
+            ToolbarCmd::Mode(on) => {
+                st.scroll = on;
+                Some(Next::Repaint(st.hwnd))
+            }
             ToolbarCmd::Cancel => Some(Next::Finish(SnapOut::Cancel)),
         }
     });
@@ -479,6 +499,8 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                 let (vx, vy) = client_to_virtual(lp, st.sel.bounds);
                 if st.sel.phase == Phase::Selecting {
                     st.sel.pointer_move(vx, vy);
+                    st.hovered_cmd =
+                        if st.dragging { None } else { st.toolbar_hit.as_ref().and_then(|tb| tb.hit_at(vx, vy)) };
                     return Some(st.hwnd);
                 }
                 if st.drawing
@@ -509,6 +531,13 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                 let st = slot.as_mut()?;
                 let (vx, vy) = client_to_virtual(lp, st.sel.bounds);
                 if st.sel.phase == Phase::Selecting {
+                    // Bấm lên ô chuyển kiểu chụp thì không bắt đầu chọn vùng.
+                    if let Some(tb) = &st.toolbar_hit
+                        && tb.contains(vx, vy)
+                    {
+                        return tb.hit_at(vx, vy).map(Action::Toolbar);
+                    }
+                    st.dragging = true;
                     st.sel.pointer_down(vx, vy);
                     return Some(Action::CaptureAndPaint(st.hwnd));
                 }
@@ -545,7 +574,12 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                 let st = slot.as_mut()?;
                 let (vx, vy) = client_to_virtual(lp, st.sel.bounds);
                 if st.sel.phase == Phase::Selecting {
+                    if !std::mem::take(&mut st.dragging) {
+                        return None;
+                    }
                     st.sel.pointer_up(vx, vy);
+                    st.hovered_cmd = None;
+                    st.toolbar_hit = None;
                     st.enter_editing();
                     return Some(st.hwnd);
                 }
@@ -635,6 +669,11 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
             }
             let editing = ACTIVE.with_borrow(|s| s.as_ref().is_some_and(|st| st.sel.phase == Phase::Editing));
             if !editing {
+                if vk == VK_TAB.0 {
+                    let scroll = ACTIVE.with_borrow(|s| s.as_ref().is_some_and(|st| st.scroll));
+                    run_toolbar_cmd(ToolbarCmd::Mode(!scroll));
+                    return LRESULT(0);
+                }
                 if vk == VK_F {
                     let need = ACTIVE.with_borrow_mut(|slot| {
                         let st = slot.as_mut()?;

@@ -218,6 +218,7 @@ fn decode(b: &[u8]) -> Option<Want> {
         prtsc: prtsc != 0,
         terminal: terminal.into(),
         snap: shortcut(sk, sm)?,
+        snap_more: None,
         chat: shortcut(ck, cm)?,
     })
 }

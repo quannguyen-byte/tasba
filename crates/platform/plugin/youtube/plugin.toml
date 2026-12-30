@@ -1,5 +1,5 @@
 name = "YouTube"
-description = "Người đăng ký và lượt xem của một kênh"
+description = "Bấm để xem YouTube trong cửa sổ riêng. Có khoá thì hiện thêm người đăng ký của một kênh"
 group = "Trên mạng"
 icon = "i-youtube"
 interval = 3600

@@ -998,7 +998,9 @@ fn tile_widget(cx: &Cx, id: WidgetId) -> Node<Action> {
         _ => super::widget::chip_bits(cx, id),
     };
     let name = cx.app.cluster_name(id);
-    let click = if cx.app.widgets.plugins.iter().any(|p| p.id == id && p.state == widget::PluginState::NeedsSetup) {
+    let click = if id == super::widget::YOUTUBE {
+        Action::YouTube
+    } else if cx.app.widgets.plugins.iter().any(|p| p.id == id && p.state == widget::PluginState::NeedsSetup) {
         Action::Settings(pilune_core::settings::Do::Plugin(Some(id)))
     } else {
         Action::Open(widget::place(id))

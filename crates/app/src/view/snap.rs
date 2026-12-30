@@ -37,6 +37,8 @@ pub enum ToolbarCmd {
     Pin,
     /// Chụp cuộn vùng đã chọn thành ảnh dài.
     Scroll,
+    /// Lúc đang chọn vùng: `true` là chọn xong thì chụp cuộn, `false` là chụp thường.
+    Mode(bool),
     Cancel,
 }
 
@@ -86,6 +88,63 @@ pub fn hint_badge() -> Node<Action> {
     .radius(16.0)
     .align(Align::Center)
     .key(Key::of("snap-hint"), Motion::Jump)
+}
+
+/// Ô chuyển chụp thường và chụp cuộn, nằm ngay dưới dải hướng dẫn.
+fn mode_switch(accent: Color, hovered: Option<ToolbarCmd>, scroll: bool) -> Node<ToolbarCmd> {
+    let half = |label: &str, on: bool| {
+        let cmd = ToolbarCmd::Mode(on);
+        let picked = scroll == on;
+        let bg = if picked {
+            accent
+        } else if hovered == Some(cmd) {
+            HOVER
+        } else {
+            WHITE.alpha(0.0)
+        };
+        row([text(label, 13.0, 600).color(if picked { BLACK } else { WHITE })])
+            .h(Len::Px(30.0))
+            .pad(14.0, 0.0, 14.0, 0.0)
+            .center()
+            .bg(bg)
+            .radius(15.0)
+            .button(label, cmd)
+    };
+    row([
+        half(t!("Chụp thường", "Normal"), false),
+        half(t!("Chụp cuộn", "Scroll"), true),
+        text("Tab", 12.0, 500).color(MUTED),
+        Node::new(Kind::Space).size(6.0, 1.0),
+    ])
+    .gap(4.0)
+    .h(Len::Px(38.0))
+    .pad(4.0, 0.0, 4.0, 0.0)
+    .bg(DARK.alpha(0.92))
+    .radius(19.0)
+    .align(Align::Center)
+}
+
+/// Vẽ ô chuyển kiểu chụp lên khung đang chọn vùng, trả vùng bấm của nó.
+pub fn place_mode_switch(
+    bmp: &mut Bitmap,
+    ink: &Ink,
+    accent: Color,
+    hovered: Option<ToolbarCmd>,
+    scroll: bool,
+    view: Rect,
+    scale: f32,
+) -> ToolbarHit {
+    let node = mode_switch(accent, hovered, scroll);
+    let laid = layout(ink, &node, 600.0, 100.0);
+    let pic = paint(ink, &node, &laid, scale);
+    let (w, h) = (pic.w as i32, pic.h as i32);
+    let (x, y) = ((view.w - w) / 2, (58.0 * scale).round() as i32);
+    alpha_blit(bmp, &pic, x, y);
+    ToolbarHit {
+        rect: Rect { x: view.x + x, y: view.y + y, w, h },
+        tree: hit::build(&node, &laid, (0.0, 0.0), &HashMap::new()),
+        scale,
+    }
 }
 
 fn tool_icon(t: ToolKind) -> &'static str {

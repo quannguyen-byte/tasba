@@ -377,11 +377,15 @@ fn setup_click_and_failed_check_keep_the_draft_private() {
     app.widgets.plugins.push(make_plugin("youtube", &[], PluginState::NeedsSetup));
     let cx = Cx::new(&app, 0, &ink);
     let open = Action::Settings(Do::Plugin(Some("youtube")));
-    for n in [view::cluster(&cx, Cluster::Widget("youtube")), view::card(&cx, &Card::Widget("youtube"))] {
+    for (n, open) in [
+        (view::cluster(&cx, Cluster::Widget("youtube")), &Action::YouTube),
+        (view::card(&cx, &Card::Widget("youtube")), &open),
+    ] {
         let laid = layout(&ink, &n, 800., 600.);
         let tree = pilune_ui::hit::build(&n, &laid, (0., 0.), &Default::default());
-        assert!(tree.targets.iter().any(|t| t.gesture(Gesture::Click) == Some(&open)));
+        assert!(tree.targets.iter().any(|t| t.gesture(Gesture::Click) == Some(open)));
     }
+    assert!(app.on(0, Msg::Do(0, Action::YouTube)).contains(&Effect::YouTube));
     app.on(1, Msg::Do(0, open));
     assert_eq!(app.settings.as_ref().unwrap().tab, Tab::Plugins);
     let run = |app: &mut App, action| app.on(2, Msg::Do(0, Action::Settings(action)));

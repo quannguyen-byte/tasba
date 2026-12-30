@@ -700,6 +700,8 @@ pub enum Action {
     Procs(crate::procs::Do),
     TaskMgr(crate::taskmgr::Do),
 
+    /// Mở, ẩn hoặc hiện lại cửa sổ xem YouTube.
+    YouTube,
     OpenConfig,
     OpenLicenses,
     ShowTaskbar,
@@ -856,6 +858,7 @@ pub enum Effect {
     Chime,
     Save(Box<Saved>),
     EditConfig(Edit),
+    YouTube,
     OpenConfig,
     OpenLicenses,
     ShowTaskbar,

@@ -883,7 +883,7 @@ E · Efficiency	E · Verimlilik
 E.g. #1a202c (blank for theme color)	Örn. #1a202c (tema rengi için boş bırak)
 E.g. #ff8800	Örn. #ff8800
 E.g. *.bak	Örn. *.bak
-E.g. Ctrl+Shift+S, blank for off	Örn. Ctrl+Shift+S, kapatmak için boş bırak
+E.g. Win+S, Win+Alt+S. Blank for off	Örn. Win+S, Win+Alt+S. Kapatmak için boş bırak
 Each `not` item must be a condition table	Her `not` öğesi bir koşul tablosu olmalıdır
 Each `not` item needs one condition	Her `not` öğesi tek bir koşul içermelidir
 Each `when` item must be a table	Her `when` öğesi bir tablo olmalıdır

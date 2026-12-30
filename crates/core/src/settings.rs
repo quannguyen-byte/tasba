@@ -740,6 +740,8 @@ impl App {
                 if id.is_some() && (self.open.is_some() || self.settings.as_ref().is_none_or(|s| s.tab != Tab::Plugins)) {
                     self.settings_do(mon, Do::Open(Tab::Plugins), fx);
                 }
+                // Bấm từ thanh lúc cửa sổ đang ở đúng trang này nhưng bị che hay thu nhỏ thì vẫn phải thấy nó.
+                self.settings_up |= id.is_some();
                 if let Some(s) = &mut self.settings {
                     s.back = id.is_none();
                     s.plugin = id;
@@ -2914,6 +2916,18 @@ mod tests {
             "double_click".into(),
             Value::Text("desktop".into()),
         ))));
+    }
+
+    #[test]
+    fn plugin_setup_raises_a_settings_window_already_on_that_page() {
+        let mut app = app();
+        app.on(0, Msg::Do(0, Action::Settings(Do::Open(Tab::Plugins))));
+        app.settings_up = false;
+        app.on(10, Msg::Do(0, Action::Settings(Do::Plugin(Some("youtube")))));
+        assert!(app.settings_up);
+        app.settings_up = false;
+        app.on(20, Msg::Do(0, Action::Settings(Do::Plugin(None))));
+        assert!(!app.settings_up);
     }
 
     #[test]

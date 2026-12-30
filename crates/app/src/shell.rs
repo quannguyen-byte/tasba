@@ -904,6 +904,8 @@ fn first_run(files: &Files, config: &mut Config, write: bool) {
 
 fn keys_want(config: &Config, hidden: bool) -> Want {
     let pilune_snap = config.screenshot.tool == SnapTool::Pilune;
+    let [snap, snap_more] =
+        if pilune_snap { core_snap::parse_shortcuts(&config.screenshot.shortcut) } else { [None, None] };
     Want {
         win: config.start.win_key,
         disable_game_win: config.keys.block_win_in_games,
@@ -923,9 +925,8 @@ fn keys_want(config: &Config, hidden: bool) -> Want {
             .enabled
             .then(|| core_snap::parse_shortcut(&config.chat.shortcut))
             .flatten(),
-        snap: pilune_snap
-            .then(|| core_snap::parse_shortcut(&config.screenshot.shortcut))
-            .flatten(),
+        snap,
+        snap_more,
         terminal: config.terminal.hotkey(),
     }
 }
@@ -3083,6 +3084,7 @@ impl Shell {
                     | Effect::FocusMinimize(..)
                     | Effect::Save(_)
                     | Effect::EditConfig(_)
+                    | Effect::YouTube
                     | Effect::ShelfAdd(_)
                     | Effect::ShelfRemove(_)
                     | Effect::ShelfClear
@@ -3649,6 +3651,10 @@ impl Shell {
             Effect::EditConfig(edit) => {
                 self.files.edit(&edit);
                 self.src.apps.configure(&self.app.config);
+            }
+            Effect::YouTube => {
+                let profile = self.files.local().join("youtube");
+                self.aside("youtube", move || pilune_platform::youtube::toggle(&profile));
             }
             Effect::OpenConfig => self.perform(Effect::OpenFile(self.files.config_path().to_string_lossy().into())),
             Effect::OpenLicenses => {

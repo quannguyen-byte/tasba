@@ -23,6 +23,8 @@ use super::{Cx, digits, ellipsis};
 /// Bề rộng phần trong của thẻ.
 pub const W: f32 = 350.0;
 const GAP: f32 = 8.0;
+/// Plugin này bấm vào là mở cửa sổ xem, không cần khoá. Có khoá thì hiện thêm số người đăng ký.
+pub(super) const YOUTUBE: WidgetId = "youtube";
 const HOVER: Color = WHITE.alpha(0.07);
 const CHIP: Color = WHITE.alpha(0.12);
 const CHIP_HOVER: Color = WHITE.alpha(0.18);
@@ -73,6 +75,7 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
     {
         let dim = |s: &str| text(s, 14.5, 500).color(MUTED);
         match p.state {
+            _ if id == YOUTUBE => kids.push(text("YouTube", 14.5, 600)),
             PluginState::NeedsSetup => kids.push(dim(t!("Bấm để thiết lập", "Click to set up"))),
             PluginState::Failed(_) => kids.push(dim(t!("lỗi", "error"))),
             _ => {}
@@ -80,7 +83,9 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
     }
     kids.extend(face.chip.iter().enumerate().map(|(i, b)| bit(cx, id, i, b)));
     let place = find(id).and_then(|i| i.page).map_or(Place::Card(pilune_core::msg::Card::Widget(id)), Place::Panel);
-    let click = if plugin.is_some_and(|p| p.state == PluginState::NeedsSetup) {
+    let click = if id == YOUTUBE {
+        Action::YouTube
+    } else if plugin.is_some_and(|p| p.state == PluginState::NeedsSetup) {
         Action::Settings(pilune_core::settings::Do::Plugin(Some(id)))
     } else {
         Action::Toggle(place)
@@ -128,6 +133,7 @@ pub(super) fn chip_bits(cx: &Cx, id: WidgetId) -> Node<Action> {
     if kids.is_empty() {
         let plugin = cx.app.widgets.plugins.iter().find(|p| p.id == id);
         let about = match plugin.map(|p| &p.state) {
+            _ if id == YOUTUBE => t!("Bấm để xem", "Click to watch"),
             Some(PluginState::NeedsSetup) => t!("Bấm để thiết lập", "Click to set up"),
             Some(PluginState::Failed(_)) => t!("Không đọc được", "Unavailable"),
             Some(_) => t!("Đang đọc…", "Loading…"),

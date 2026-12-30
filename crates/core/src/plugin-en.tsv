@@ -248,7 +248,7 @@ Tên tài khoản (không có @)	Username (without @)
 : X chỉ trả số hiện tại, không trả lịch sử.	: X returns only the current number, not its history.
 X tính tiền cho mỗi lần hỏi API. Tasba chỉ hỏi 6 giờ một lần để tránh tốn phí.	X charges for each API request. Tasba asks only every 6 hours to keep the cost low.
 Mở X	Open X
-Người đăng ký và lượt xem của một kênh	Subscribers and views of a channel
+Bấm để xem YouTube trong cửa sổ riêng. Có khoá thì hiện thêm người đăng ký của một kênh	Click to watch YouTube in its own window. Add a key to show a channel's subscribers
 API key của Google Cloud, đã bật YouTube Data API	Google Cloud API key with YouTube Data API enabled
 Tên kênh	Channel name
 đăng ký	subscribers

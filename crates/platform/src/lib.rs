@@ -58,6 +58,7 @@ pub mod tray;
 pub mod update;
 pub mod wallpaper;
 mod wallpaper_engine;
+pub mod youtube;
 pub mod walls;
 pub mod widgets;
 pub mod worker;

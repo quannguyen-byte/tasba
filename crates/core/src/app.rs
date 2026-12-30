@@ -3409,6 +3409,10 @@ impl App {
             Action::OpenLicenses => fx.push(Effect::OpenLicenses),
             Action::CheckUpdate => fx.push(Effect::CheckUpdate),
             Action::InstallUpdate => fx.push(Effect::InstallUpdate),
+            Action::YouTube => {
+                self.set_open(None, fx);
+                fx.push(Effect::YouTube);
+            }
             Action::OpenConfig => {
                 self.set_open(None, fx);
                 fx.push(Effect::OpenConfig);

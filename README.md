@@ -16,7 +16,7 @@ Changes from Pilune 0.1.6:
 - **VPN tile:** turns an already installed WireGuard tunnel service named `pilune-usa` on and off. No configuration or key is included. `tools/vpn/Cai-VPN-USA.cmd` sets that tunnel up from your own WireGuard `.conf` file (one admin prompt); `Go-VPN-USA.cmd` removes it.
 - **Build:** can be compiled with the GNU/LLVM Windows toolchain (`x86_64-pc-windows-gnullvm`), see [BUILDING.md](BUILDING.md).
 
-The README below is adapted from the original: only the name and links were changed. The film, pictures and measurements were made with Pilune by its author. There is no ready-made installer for Tasba yet, so build it from source.
+The README below is adapted from the original: only the name and links were changed. The film, pictures and measurements were made with Pilune by its author. The installer is on the [releases page](https://github.com/quannguyen-byte/tasba/releases/latest). It is not code-signed.
 
 ---
 
@@ -362,7 +362,7 @@ The songs are real: *Blinding Lights* by The Weeknd and *Kill Bill* by SZA, with
 
 ## Install
 
-Tasba officially supports Windows 11 (x64). There is no published installer yet: [build it](#build-from-source), then run `tools\package.ps1` to make `Tasba-Setup.exe`. It installs for the current user without administrator rights, starts with Windows as soon as you sign in, and keeps itself up to date from GitHub Releases. The installer is not code-signed yet, so SmartScreen may warn about an unknown publisher. Compare the SHA-256 on the release page first.
+Tasba officially supports Windows 11 (x64). Download `Tasba-Setup.exe` from the [releases page](https://github.com/quannguyen-byte/tasba/releases/latest), or [build it](#build-from-source) and run `tools\package.ps1`. It is not code-signed, so Windows may show a warning. It installs for the current user without administrator rights, starts with Windows as soon as you sign in, and keeps itself up to date from GitHub Releases. The installer is not code-signed yet, so SmartScreen may warn about an unknown publisher. Compare the SHA-256 on the release page first.
 
 **Windows 10 22H2 (x64, build 19045) compatibility is experimental.** Tasba uses a solid background for frosted glass and opens Windows Settings for Focus assist and Night light. Search omits several Windows 11 settings pages. The installer, system tray and taskbar restoration still need testing on Windows 10.
 

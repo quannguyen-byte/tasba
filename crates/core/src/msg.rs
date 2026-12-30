@@ -477,6 +477,8 @@ pub enum Action {
     PillEnter,
     PillLeave,
     PillClick,
+    /// Bấm vào icon của tin đang hiện trên pill để mở chính tin đó.
+    PillNotice,
     /// Chuột vào hoặc rời mép màn hình có thanh tự ẩn, hay chính thanh đó.
     BarNear(bool),
     /// Bấm vào mép màn hình: thanh hiện ngay, khỏi chờ.

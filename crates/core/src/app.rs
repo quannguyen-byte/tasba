@@ -111,6 +111,12 @@ impl Pill {
         )
     }
 
+    /// Tin nhắn thường: rê hoặc bấm vào pill vẫn mở bảng, tin mở bằng icon của nó.
+    /// Cuộc gọi, lời nhắc và báo thức của app thì giữ chỗ tới khi được trả lời.
+    pub fn yields_to_panel(&self) -> bool {
+        matches!(self, Pill::Notice(n) if !n.toast.persistent())
+    }
+
     /// Đổi khi pill hiện một thứ khác. Câu hát, giây đang chạy và phần trăm tải là cùng một thứ.
     fn topic(&self) -> u64 {
         use std::hash::{DefaultHasher, Hash, Hasher};
@@ -876,7 +882,8 @@ impl App {
                 self.media.as_ref(),
             )
         };
-        if self.shelf_drag || (self.pill.is_news() && !matches!(&self.pill, Pill::Notice(n) if !n.toast.buttons.is_empty())) {
+        if self.shelf_drag || (self.pill.is_news() && !self.pill.yields_to_panel()
+            && !matches!(&self.pill, Pill::Notice(n) if !n.toast.buttons.is_empty())) {
             self.state.hover_open = None;
         }
     }
@@ -1238,9 +1245,10 @@ impl App {
             && now >= at
         {
             self.state.hover_open = None;
-            if self.open.is_none() && let Pill::Notice(n) = &self.pill && !n.toast.buttons.is_empty() {
+            if self.open.is_none() && !self.pill.yields_to_panel()
+                && let Pill::Notice(n) = &self.pill && !n.toast.buttons.is_empty() {
                 self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Reply(n.id)), held: false }), fx);
-            } else if self.config.pill.open_by == OpenBy::Hover && !self.pill.is_news() {
+            } else if self.config.pill.open_by == OpenBy::Hover && (!self.pill.is_news() || self.pill.yields_to_panel()) {
                 self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Home), held: false }), fx);
             }
         }
@@ -2377,7 +2385,7 @@ impl App {
                     self.state.hover_close = None;
                     return;
                 }
-                if !self.panel_open() && self.pill.is_news() {
+                if !self.panel_open() && self.pill.is_news() && !self.pill.yields_to_panel() {
                     self.state.hover_open = (self.open.is_none() && matches!(&self.pill, Pill::Notice(n) if !n.toast.buttons.is_empty()))
                         .then_some((mon, now.saturating_add(HOVER_OPEN_MS)));
                     self.state.pill.pause_active(now);
@@ -2433,7 +2441,15 @@ impl App {
                 }
             }
             Action::BarShow => (self.state.bar_near, self.bar_up) = (Some(mon), Some(mon)),
-            Action::PillClick => {
+            Action::PillClick if self.reply_id().is_none() && !self.panel_open()
+                && self.pill.yields_to_panel() && self.pill_visible_on(mon) =>
+            {
+                self.state.hover_open = None;
+                self.state.hover_close = None;
+                self.select_page(0);
+                self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Home), held: true }), fx);
+            }
+            Action::PillClick | Action::PillNotice => {
                 self.state.hover_open = None;
                 self.state.hover_close = None;
                 if let Some(id) = self.reply_id() {
@@ -5291,12 +5307,12 @@ mod tests {
         app.on(2, Msg::Event(Event::Notices(vec![])));
         assert!(matches!(app.pill, Pill::Notice(_)));
         assert!(app.notices.is_empty());
-        let fx = app.on(3, Msg::Do(0, Action::PillClick));
+        let fx = app.on(3, Msg::Do(0, Action::PillNotice));
         assert!(fx.contains(&Effect::Launch(zalo.into())) && !fx.iter().any(|e| matches!(e, Effect::OpenNotice(_))));
 
         app.on(4, Msg::Event(Event::Apps(vec![mk_entry(zalo, vec![mk_win(7, false)])])));
         app.on(5, popup(zalo));
-        assert!(app.on(6, Msg::Do(0, Action::PillClick)).contains(&Effect::Activate(7)));
+        assert!(app.on(6, Msg::Do(0, Action::PillNotice)).contains(&Effect::Activate(7)));
 
         app.config.pill.ignored_apps = vec![zalo.into()];
         app.on(7, popup(zalo));
@@ -5354,11 +5370,11 @@ mod tests {
             } else {
                 Event::Fullscreen(1, true)
             };
-            app.on(0, Msg::Event(Event::Notice(mk_notice(1, "Test", "A", "B"))));
+            app.on(0, Msg::Event(Event::DownloadDone(DownloadDone { name: "a".into(), path: "a".into() })));
             app.on(1_000, Msg::Do(1, Action::PillEnter));
             app.on(2_000, Msg::Event(hide()));
             app.on(6_999, Msg::Event(Event::Wake));
-            assert!(matches!(app.pill, Pill::Notice(_)));
+            assert!(matches!(app.pill, Pill::DownloadDone(_)));
             app.on(7_000, Msg::Event(Event::Wake));
             assert_eq!(app.pill, Pill::Date);
 
@@ -5521,6 +5537,53 @@ mod tests {
         assert!(app.open.is_some());
         app.on(1200, Msg::Do(0, Action::Dismiss));
         assert_eq!(app.open, None);
+    }
+
+    #[test]
+    fn a_message_on_the_pill_never_blocks_the_panel() {
+        let with = |scenario: &str, button: bool| {
+            let mut n = mk_notice(1, "Zalo", "A", "B");
+            let mut toast = crate::data::Toast { scenario: scenario.into(), ..Default::default() };
+            if button {
+                toast.buttons.push(crate::data::ToastButton {
+                    label: "OK".into(), input: None, style: String::new(), target: crate::data::Activation::Dismiss,
+                });
+            }
+            n.toast = std::sync::Arc::new(toast);
+            let mut app = mk_app();
+            app.on(0, Msg::Event(Event::Notice(n)));
+            assert!(matches!(app.pill, Pill::Notice(_)));
+            app
+        };
+        let home = |held| Some(Open { monitor: 0, place: Place::Panel(Page::Home), held });
+        for button in [false, true] {
+            // Bấm.
+            let mut app = with("", button);
+            let fx = app.on(100, Msg::Do(0, Action::PillClick));
+            assert_eq!(app.open, home(true));
+            assert!(!fx.iter().any(|e| matches!(e, Effect::OpenNotice(_))));
+            // Rê chuột.
+            let mut app = with("", button);
+            app.on(100, Msg::Do(0, Action::PillEnter));
+            app.on(100 + HOVER_OPEN_MS, Msg::Event(Event::Wake));
+            assert_eq!(app.open, home(false));
+            // Chuột đã nằm sẵn trên pill khi tin tới.
+            let mut app = mk_app();
+            app.on(0, Msg::Do(0, Action::PillEnter));
+            app.on(100, Msg::Event(Event::Notice(mk_notice(1, "Zalo", "A", "B"))));
+            app.on(HOVER_OPEN_MS, Msg::Event(Event::Wake));
+            assert_eq!(app.open, home(false));
+        }
+        // Icon vẫn mở tin, tin có nút thì mở trang trả lời.
+        let mut app = with("", false);
+        assert!(app.on(100, Msg::Do(0, Action::PillNotice)).contains(&Effect::OpenNotice(1)));
+        let mut app = with("", true);
+        app.on(100, Msg::Do(0, Action::PillNotice));
+        assert!(matches!(app.open, Some(Open { place: Place::Panel(Page::Reply(1)), .. })));
+        // Cuộc gọi giữ nguyên: bấm là mở trang nghe máy.
+        let mut app = with("incomingCall", true);
+        app.on(100, Msg::Do(0, Action::PillClick));
+        assert!(matches!(app.open, Some(Open { place: Place::Panel(Page::Reply(1)), .. })));
     }
 
     #[test]
@@ -5805,33 +5868,33 @@ mod tests {
     #[test]
     fn hover_on_news_does_not_open_and_pauses_with_at_least_1s_left() {
         let mut app = mk_app();
-        app.on(0, Msg::Event(Event::Notice(mk_notice(1, "Discord", "Minh", "Chào bạn"))));
-        assert!(matches!(app.pill, Pill::Notice(_)));
+        app.on(0, Msg::Event(Event::DownloadDone(DownloadDone { name: "a".into(), path: "a".into() })));
+        assert!(matches!(app.pill, Pill::DownloadDone(_)));
 
         // Rê chuột khi còn 500 ms -> không mở bảng và dừng đếm.
         let fx = app.on(5_500, Msg::Do(0, Action::PillEnter));
         assert!(!wakes(&fx).contains(&Some(5_750)));
         app.on(5_750, Msg::Event(Event::Wake));
         assert_eq!(app.open, None);
-        assert!(matches!(app.pill, Pill::Notice(_)));
+        assert!(matches!(app.pill, Pill::DownloadDone(_)));
 
         app.on(10_000, Msg::Event(Event::Wake));
-        assert!(matches!(app.pill, Pill::Notice(_)));
+        assert!(matches!(app.pill, Pill::DownloadDone(_)));
 
         // Rời chuột ở 10_000 -> còn ít nhất 1 giây (tới 11_000).
         let fx = app.on(10_000, Msg::Do(0, Action::PillLeave));
         assert_eq!(wakes(&fx), vec![Some(11_000)]);
         app.on(10_999, Msg::Event(Event::Wake));
-        assert!(matches!(app.pill, Pill::Notice(_)));
+        assert!(matches!(app.pill, Pill::DownloadDone(_)));
         app.on(11_000, Msg::Event(Event::Wake));
         assert_eq!(app.pill, Pill::Date);
 
         // Còn nhiều hơn 1 giây (4 giây) -> giữ đủ 4 giây sau khi rời.
-        app.on(20_000, Msg::Event(Event::Notice(mk_notice(2, "Discord", "Minh", "Tin 2"))));
+        app.on(20_000, Msg::Event(Event::DownloadDone(DownloadDone { name: "b".into(), path: "b".into() })));
         app.on(22_000, Msg::Do(0, Action::PillEnter));
         app.on(25_000, Msg::Do(0, Action::PillLeave));
         app.on(28_999, Msg::Event(Event::Wake));
-        assert!(matches!(app.pill, Pill::Notice(_)));
+        assert!(matches!(app.pill, Pill::DownloadDone(_)));
         app.on(29_000, Msg::Event(Event::Wake));
         assert_eq!(app.pill, Pill::Date);
     }
@@ -5867,9 +5930,8 @@ mod tests {
             target: Activation::Callback { clsid:1, args:String::new(),background:false } });
         app.on(0,Msg::Event(Event::Notice(n.clone())));
         app.on(1,Msg::Do(0,Action::PillEnter));
-        app.on(500,Msg::Event(Event::Wake));
+        app.on(100,Msg::Do(0,Action::PillNotice));
         assert_eq!(app.reply_id(),Some(7));
-        assert!(!app.open.as_ref().unwrap().held);
         app.on(501,Msg::Do(0,Action::PillClick));
         app.on(502,Msg::Do(0,Action::NoticeEdit(0,"abc".into(),false)));
         app.on(503,Msg::Do(0,Action::PillLeave));
@@ -7497,13 +7559,17 @@ mod tests {
         let mut app = mk_app();
         // Rê chuột vào pill lúc đang chờ 250 ms mà có tin mới -> huỷ mở bảng.
         app.on(0, Msg::Do(0, Action::PillEnter));
-        app.on(100, Msg::Event(Event::Notice(mk_notice(1, "Discord", "A", "Tin tới"))));
+        app.on(100, Msg::Event(Event::DownloadDone(DownloadDone { name: "a".into(), path: "a".into() })));
         app.on(250, Msg::Event(Event::Wake));
         assert_eq!(app.open, None);
-        assert!(matches!(app.pill, Pill::Notice(ref n) if n.id == 1));
+        assert!(matches!(app.pill, Pill::DownloadDone(_)));
 
-        // Bấm vào Pill::Notice -> OpenNotice và xoá khỏi danh sách.
+        // Bấm vào file vừa tải -> mở thư mục. Bấm icon của tin nhắn -> OpenNotice và xoá khỏi danh sách.
         let fx = app.on(300, Msg::Do(0, Action::PillClick));
+        assert!(fx.contains(&Effect::RevealFile("a".into())));
+        app.on(310, Msg::Do(0, Action::PillLeave));
+        app.on(320, Msg::Event(Event::Notice(mk_notice(1, "Discord", "A", "Tin tới"))));
+        let fx = app.on(330, Msg::Do(0, Action::PillNotice));
         assert!(fx.contains(&Effect::OpenNotice(1)));
         assert!(app.notices.is_empty());
         assert_eq!(app.pill, Pill::Date);

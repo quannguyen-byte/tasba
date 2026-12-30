@@ -561,8 +561,13 @@ fn pill_notice(notice: &Notice, w: f32, h: f32) -> Node<Action> {
     if !body.is_empty() && body != title {
         lines.push(ellipsis(body, 14.5, 500).color(WHITE.alpha(0.84)));
     }
-    row([row([mark]).size(36., 36.).center(), col(lines).gap(2.).grow().align(Align::Start)])
-        .size(w, h).pad(14., 0., 22., 0.).gap(10.).align(Align::Center)
+    let mut mark = row([mark]).size(40., 40.).center();
+    if !notice.toast.persistent() {
+        let label = t!("Mở tin nhắn", "Open message");
+        mark = mark.radius(10.).hover(WHITE.alpha(0.14)).button(label, Action::PillNotice).tip(label);
+    }
+    row([mark, col(lines).gap(2.).grow().align(Align::Start)])
+        .size(w, h).pad(12., 0., 22., 0.).gap(8.).align(Align::Center)
 }
 
 /// Tin hỏng: icon, việc gì, ở đâu, rồi chấm đỏ.

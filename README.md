@@ -7,6 +7,7 @@ Changes from Pilune 0.1.6:
 
 - **Clipboard (Win+V):** keeps up to 384 MB of images instead of 32 MB; pinned items can be reordered by dragging or with Alt+Up/Down.
 - **Notifications:** Windows' own banners are also turned off when the taskbar takeover only succeeds on a retry.
+- **Messages on the pill:** clicking or hovering the pill always opens the panel, even while a message shows. Click the message's icon to open the message itself. Calls, reminders and alarms still wait for an answer.
 - **Scrolling capture:** join a scrolling region into one long image. The stitching code is from [Snow Shot](https://github.com/mg-chao/snow-shot), see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - **Alarms:** tasks with a time in the Today card ring and flash when they are due.
 - **Low battery:** optional flash above the bar for headphones, mice and keyboards at 10%, and battery readings for ATK N9 headsets.

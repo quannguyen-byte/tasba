@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}html,body{overflow:hidden;background:#111;font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;color:#fff}
+#cam{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+.backdrop{position:absolute;inset:0;background-size:cover;background-position:center}
+.f{position:absolute;overflow:hidden}.f canvas{position:absolute;top:0}
+#cur{z-index:300;position:absolute;left:0;top:0;width:30px;height:30px;transform-origin:4px 3px;filter:drop-shadow(0 2px 4px #0009)}
+#ring{z-index:299;position:absolute;border-radius:50%;border:2.5px solid #fff;transform:translate(-50%,-50%)}
+#keys{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;gap:12px;z-index:400}
+.k{height:62px;min-width:62px;padding:0 20px;border-radius:16px;background:linear-gradient(#3a3532,#1d1a18);box-shadow:inset 0 1.5px 0 #ffffff38,inset 0 -4px 0 #0006,0 10px 30px #0009;display:grid;place-items:center;font-size:26px;font-weight:600}
+</style><div id="cam"><div id="walls"></div><div id="ui"></div><div id="ring"></div>
+<svg id="cur" viewBox="0 0 30 30"><path d="M4 3v19.5l5.3-4.9 3.5 7.9 3.9-1.7-3.4-7.7 7.4-.6z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div id="keys"></div>
+<script>
+/* DOAN do tools/readme-film.mjs chèn vào: cảnh, con trỏ, phím, khung nhìn. */
+const D = /*FILM*/null, $ = s => document.querySelector(s), IM = {};
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
+const spring = (T, z) => t => { if (t <= 0) return 0; if (t > 1.6 * T) return 1; const w = 2 * Math.PI / T; if (z >= 1) return 1 - (1 + w * t) * Math.exp(-w * t); const d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z / Math.sqrt(1 - z * z) * Math.sin(d * t)); };
+const OPEN = spring(.5, .8), CLOSE = spring(.34, 1), POP = spring(.42, .75);
+const ease = k => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; }, out = k => 1 - (1 - clamp(k)) ** 4;
+const { scenes: ST, pointer: CU = [], keys: KY = [], view: [vx, vy, vw] } = D;
+const Z = innerWidth / vw;
+$('#cam').style.transform = `scale(${Z}) translate(${-vx}px,${-vy}px)`;
+
+/* Hình nhỏ của cửa sổ: trong app là hình sống do Windows vẽ, ở đây vẽ thay. */
+const THUMBS = {
+  code(c, w, h, i) {
+    c.fillStyle = '#1e1e1e'; c.fillRect(0, 0, w, h); c.fillStyle = '#252526'; c.fillRect(0, 0, w * .22, h); c.fillStyle = '#323233'; c.fillRect(0, 0, w, h * .08); c.fillStyle = '#007acc'; c.fillRect(0, h * .96, w, h * .04);
+    const m = ['#c586c0', '#9cdcfe', '#dcdcaa', '#ce9178', '#4ec9b0', '#6a9955'];
+    for (let y = 0; y < 9; y++) { c.fillStyle = '#ffffff30'; c.fillRect(w * .03, h * (.15 + y * .075), w * (.08 + (y * 7 + i * 3) % 5 * .018), h * .022); }
+    for (let y = 0; y < 14; y++) { let x = w * (.26 + [0, 1, 2, 2, 1, 2, 3, 3, 2, 1, 1, 2, 1, 0][(y + i) % 14] * .035); for (let q = 0; q < 1 + (y * 5 + i) % 4; q++) { const l = w * (.05 + (y * 3 + q * 7 + i) % 5 * .025); c.fillStyle = m[(y + q * 2 + i) % 6]; c.fillRect(x, h * (.14 + y * .056), l, h * .024); x += l + w * .015; } }
+  },
+  chat(c, w, h) {
+    c.fillStyle = '#121214'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a1a1e'; c.fillRect(0, 0, w * .26, h);
+    for (let y = 0; y < 7; y++) { c.fillStyle = y == 1 ? '#7c6cf0' : '#ffffff2a'; c.fillRect(w * .03, h * (.12 + y * .09), w * (.12 + y * 3 % 4 * .02), h * .026); }
+    c.fillStyle = '#2c2a45'; c.beginPath(); c.roundRect(w * .55, h * .1, w * .38, h * .13, 5); c.fill();
+    for (let y = 0; y < 7; y++) { c.fillStyle = '#ffffff55'; c.fillRect(w * .32, h * (.32 + y * .055), w * [.5, .56, .42, .54, .3, .5, .24][y], h * .022); }
+    c.fillStyle = '#232327'; c.beginPath(); c.roundRect(w * .32, h * .8, w * .61, h * .12, 6); c.fill();
+  },
+  term(c, w, h) { c.fillStyle = '#0c0c0c'; c.fillRect(0, 0, w, h); c.font = `${h * .062}px Consolas`; ['> web-app@1.4.0 dev', '> vite', '', '  VITE  ready in 412 ms', '', '  ➜  Local:   http://localhost:5173/', '  ➜  Network: use --host big expose'].forEach((l, i) => { c.fillStyle = i == 3 ? '#4ade80' : i > 4 ? '#7dd3fc' : '#ccc'; c.fillText(l, w * .05, h * (.13 + i * .1)); }); },
+  web(c, w, h) { c.fillStyle = '#f4f2ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#dfe3e8'; c.fillRect(0, 0, w, h * .1); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w * .14, h * .025, w * .6, h * .05, 4); c.fill(); const b = IM.art; c.drawImage(b, 0, 0, b.width, b.height, w * .06, h * .17, w * .52, h * .58); c.fillStyle = '#222'; c.fillRect(w * .63, h * .2, w * .28, h * .045); for (let y = 0; y < 6; y++) { c.fillStyle = '#2226'; c.fillRect(w * .63, h * (.3 + y * .065), w * [.3, .28, .31, .26, .29, .17][y], h * .02); } },
+  music(c, w, h) { c.fillStyle = '#101820'; c.fillRect(0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2f5d78'); g.addColorStop(1, '#0a1016'); c.fillStyle = g; c.beginPath(); c.roundRect(w * .08, h * .16, h * .55, h * .55, 6); c.fill(); for (let y = 0; y < 6; y++) { c.fillStyle = y == 2 ? '#fff' : '#ffffff40'; c.fillRect(w * .5, h * (.2 + y * .09), w * [.3, .36, .4, .28, .34, .3][y], h * .035); } c.fillStyle = '#ffffff30'; c.fillRect(w * .08, h * .84, w * .84, h * .018); c.fillStyle = '#fff'; c.fillRect(w * .08, h * .84, w * .4, h * .018); },
+};
+const KINDS = [['login', 'code', 0], ['session', 'code', 5], ['Add the', 'chat'], ['npm run', 'term'], ['Cleveland', 'web'], ['Kill', 'music']];
+const drawThumbs = (f, cv) => {
+  const isSwitch = f.rect[3] == 192, c = cv.getContext('2d'), k = cv.width / f.rect[2];
+  for (const [name, x, y] of f.hits) {
+    const l = KINDS.find(l => name.startsWith(l[0])); if (!l) continue;
+    const r = isSwitch ? [x + 7, y + 38, 220, 135] : [x + 9, y + 9, 244, 149], w = r[2] * k, h = r[3] * k;
+    c.save(); c.translate((r[0] - f.rect[0]) * k, (r[1] - f.rect[1]) * k); c.beginPath(); c.roundRect(0, 0, w, h, 11 * k); c.clip(); THUMBS[l[1]](c, w, h, l[2] || 0); c.restore();
+  }
+};
+async function load() {
+  IM.art = await createImageBitmap(await (await fetch(D.art)).blob());
+  const all = new Map(ST.flatMap(s => s.frames).map(f => [f.file, f]));
+  await Promise.all([...all].map(async ([n, f]) => {
+    const i = new Image(); i.src = f.url; await i.decode();
+    const cv = document.createElement('canvas'), k = Math.min(1, Z * f.rect[2] / i.width * 1.0001); cv.width = Math.round(i.width * k); cv.height = Math.round(i.height * k);
+    const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, cv.width, cv.height); if (f.thumbs) drawThumbs(f, cv); IM[n] = cv;
+  }));
+  for (const u of new Set(ST.map(s => s.backdrop))) { const d = document.createElement('div'); d.className = 'backdrop'; d.u = u; d.style.backgroundImage = `url(${u})`; $('#walls').append(d); const i = new Image(); i.src = u; await i.decode(); }
+}
+const pool = {};
+const layer = id => { if (pool[id]) return pool[id]; const d = document.createElement('div'); d.className = 'f'; d.a = document.createElement('canvas'); d.b = document.createElement('canvas'); d.append(d.a, d.b); $('#ui').append(d); return pool[id] = d; };
+const put = (cv, f, w, o, atBottom) => { if (!f || o <= 0) { cv.style.opacity = 0; return; } if (cv.f != f.file) { const s = IM[f.file]; cv.width = s.width; cv.height = s.height; cv.getContext('2d').drawImage(s, 0, 0); cv.f = f.file; } Object.assign(cv.style, { width: f.rect[2] + 'px', height: f.rect[3] + 'px', left: (w - f.rect[2]) / 2 + 'px', top: atBottom ? 'auto' : 0, bottom: atBottom ? 0 : 'auto', opacity: o }); };
+function ui(t) {
+  let i = 0; while (i + 1 < ST.length && ST[i + 1].t <= t + 1e-6) i++;
+  const B = ST[i].frames, P = ST[Math.max(0, i - 1)], A = P.frames, dt = i ? t - ST[i].t : 9, fast = i + 1 < ST.length && ST[i + 1].t - ST[i].t < .16 || i && ST[i].t - P.t < .16;
+  for (const w of $('#walls').children) { const o = w.u == ST[i].backdrop ? (P.backdrop == ST[i].backdrop ? 1 : clamp(dt / .5)) : w.u == P.backdrop ? 1 : 0; w.style.opacity = o; w.style.zIndex = w.u == ST[i].backdrop ? 1 : 0; }
+  $('#walls').style.cssText = 'position:absolute;inset:0;isolation:isolate';
+  const ids = new Set([...A, ...B].map(f => f.id)); for (const id in pool) if (!ids.has(id)) pool[id].style.display = 'none';
+  let order = 0;
+  for (const id of ids) {
+    order++;
+    const a = A.find(f => f.id == id), b = B.find(f => f.id == id), el = layer(id), m = b || a; let r, o = 1, sc = 1, k, corners = m.radii;
+    if (a && b) { k = (b.rect[3] < a.rect[3] ? CLOSE : OPEN)(dt); r = a.rect.map((v, j) => mix(v, b.rect[j], k)); corners = a.radii.map((v, j) => mix(v, b.radii[j], clamp(k))); }
+    else if (b) { k = OPEN(dt); if (b.floating) { r = b.rect; sc = mix(.94, 1, k); o = clamp(dt / .14); } else if (b.from) { r = b.from.map((v, j) => mix(v, b.rect[j], k)); o = clamp(dt / .08); corners = b.radii.map(v => mix(b.from[3] / 2, v, clamp(k))); } else { r = [b.rect[0], b.rect[1] - 14 * (1 - k), b.rect[2], b.rect[3]]; o = clamp(dt / .12); } }
+    else { k = CLOSE(dt); if (a.floating) { r = a.rect; sc = mix(1, .96, k); o = 1 - clamp(dt / .16); } else if (a.from) { r = a.rect.map((v, j) => mix(v, a.from[j], k)); o = 1 - clamp((dt - .14) / .1); } else { r = a.rect; o = 1 - clamp(dt / .12); } }
+    const big = m.rect[3] > 60 && m.rect[3] < 890, x = !b ? 0 : !a || a.file == b.file || fast ? 1 : clamp(dt / .13), atBottom = m.rect[1] > 300 && m.rect[1] + m.rect[3] > 800;
+    Object.assign(el.style, { display: o > 0 ? '' : 'none', left: r[0] + 'px', top: r[1] + 'px', width: Math.max(r[2], 0) + 'px', height: Math.max(r[3], 0) + 'px', borderRadius: corners.map(v => v + 'px').join(' '), opacity: o, transform: sc == 1 ? '' : `scale(${sc})`, zIndex: (m.z ?? (big ? 5 : 1)) * 20 + order, background: big && !m.clear ? '#0b0908' : 'none', boxShadow: big ? '0 14px 44px rgba(0,0,0,.45)' : 'none' });
+    put(el.a, x < 1 ? a : null, r[2], 1, atBottom); put(el.b, b, r[2], x, atBottom);
+  }
+}
+function cursor(t) {
+  if (!CU.length) { $('#cur').style.opacity = $('#ring').style.opacity = 0; return; }
+  let i = 0; while (i < CU.length && CU[i].t <= t) i++;
+  const b = CU[Math.min(i, CU.length - 1)], a = CU[Math.max(0, i - 1)], D2 = Math.hypot(b.x - a.x, b.y - a.y);
+  const need = b.drag ? b.t - a.t : Math.max(.01, Math.min(b.t - a.t - .02, .34 + D2 / 1500)), s = b.t - need - (b.click ? .09 : 0), k = b === a ? 1 : ease((t - s) / need);
+  const bend = b.drag ? 0 : Math.sin(Math.PI * k) * D2 * .07, x = mix(a.x, b.x, k) + bend * (b.y - a.y) / (D2 || 1), y = mix(a.y, b.y, k) - bend * (b.x - a.x) / (D2 || 1);
+  const cl = CU.filter(c => c.click && c.t <= t + .07).pop(), e = cl ? t - cl.t : 9, hold = a.hold && b.drag && t < b.t, dn = hold ? 1 : e < 0 ? 1 + e / .07 : e < .16 ? 1 - e / .16 : 0;
+  $('#cur').style.transform = `translate(${x - 4}px,${y - 3}px) scale(${1 - .2 * dn})`; $('#cur').style.opacity = clamp((t - CU[0].t) / .2) * (1 - clamp((t - CU.at(-1).t - (CU.at(-1).o ?? .8)) / .25));
+  const g = $('#ring').style; if (cl && e >= 0 && e < .4) { const q = out(e / .4); g.left = cl.x + 'px'; g.top = cl.y + 'px'; g.width = g.height = mix(8, 46, q) + 'px'; g.opacity = (1 - q) * .9; } else g.opacity = 0;
+}
+function keys(t) {
+  const k = KY.find(k => t >= k[0] && t < k[1] + .2), el = $('#keys'); if (!k) { el.innerHTML = ''; el.key = null; return; }
+  if (el.key !== k) { el.key = k; el.innerHTML = k[2].map(x => `<div class="k">${x}</div>`).join(''); } el.style.opacity = 1 - clamp((t - k[1]) / .2);
+  [...el.children].forEach((e, i) => { const d = t - k[0] - i * .06; let y = 0; for (const h of i == k[2].length - 1 ? k[3] || [k[0] + .1] : []) if (t >= h && t < h + .16) y = 6 * (1 - (t - h) / .16); e.style.transform = `translateY(${y}px) scale(${mix(.7, 1, POP(d))})`; e.style.opacity = clamp(d / .1); });
+}
+window.render = t => { ui(t); cursor(t); keys(t); };
+load().then(() => { render(0); window.READY = 1; }).catch(e => window.ERR = String(e?.stack || e));
+</script>

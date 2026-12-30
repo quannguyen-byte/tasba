@@ -1,0 +1,15 @@
+[package]
+name = "snow-memory"
+version = "0.1.0"
+edition = "2024"
+license.workspace = true
+publish.workspace = true
+description = "Raster buffers for snow-stitch-images, vendored from Snow Shot 1.9.9"
+
+# Copied from https://github.com/mg-chao/snow-shot (snow-crates/crates/snow-memory, GPL-3.0-or-later).
+[lib]
+doctest = false
+
+# Vendored code keeps its own style.
+[lints.clippy]
+all = { level = "allow", priority = -1 }

@@ -1,0 +1,118 @@
+name = "Cổ phiếu"
+description = "Giá và đường 30 ngày của ba mã"
+group = "Trên mạng"
+icon = "k-data-trending"
+interval = 900
+key_page = "https://twelvedata.com/account/api-keys"
+guide = "https://twelvedata.com/account/api-keys"
+
+[[step]]
+text = "Mở API Keys của Twelve Data."
+link = "https://twelvedata.com/account/api-keys"
+
+[[step]]
+text = "Chép cả dòng API Key của gói đang dùng."
+
+[[field]]
+key = "key"
+label = "Khoá Twelve Data"
+placeholder = "a1b2c3d4…"
+help = "Lấy ở API Keys, có gói miễn phí."
+secret = true
+
+[[field]]
+key = "symbol"
+label = "Mã cổ phiếu"
+placeholder = "AAPL"
+help = "Dùng mã trên sàn, ví dụ AAPL cho Apple."
+default = "AAPL"
+
+[[field]]
+key = "symbol2"
+label = "Mã thứ hai"
+placeholder = "MSFT"
+help = "Có thể bỏ trống nếu chỉ xem một mã."
+optional = true
+
+[[field]]
+key = "symbol3"
+label = "Mã thứ ba"
+placeholder = "NVDA"
+help = "Có thể thêm một mã trên sàn."
+optional = true
+
+[[request]]
+name = "g1"
+url = "https://api.twelvedata.com/quote?symbol={field.symbol}"
+when = "{field.symbol}"
+headers = { Authorization = "apikey {field.key}" }
+
+[[request]]
+name = "n1"
+url = "https://api.twelvedata.com/time_series?interval=1day&outputsize=30&symbol={field.symbol}"
+when = "{field.symbol}"
+headers = { Authorization = "apikey {field.key}" }
+allow_error = true
+
+[[request]]
+name = "g2"
+url = "https://api.twelvedata.com/quote?symbol={field.symbol2}"
+when = "{field.symbol2}"
+headers = { Authorization = "apikey {field.key}" }
+
+[[request]]
+name = "n2"
+url = "https://api.twelvedata.com/time_series?interval=1day&outputsize=30&symbol={field.symbol2}"
+when = "{field.symbol2}"
+headers = { Authorization = "apikey {field.key}" }
+allow_error = true
+
+[[request]]
+name = "g3"
+url = "https://api.twelvedata.com/quote?symbol={field.symbol3}"
+when = "{field.symbol3}"
+headers = { Authorization = "apikey {field.key}" }
+
+[[request]]
+name = "n3"
+url = "https://api.twelvedata.com/time_series?interval=1day&outputsize=30&symbol={field.symbol3}"
+when = "{field.symbol3}"
+headers = { Authorization = "apikey {field.key}" }
+allow_error = true
+
+[bar]
+pieces = [
+  { dim = "{g1.symbol}" },
+  { number = "{g1.close|money:=g1.currency}" },
+  { text = "{g1.percent_change|percent:+}", color = "{g1.percent_change|sign}" },
+]
+
+[[card]]
+kind = "big_number"
+value = "{g1.close|money:=g1.currency}"
+unit = "{g1.symbol}"
+note = "{g1.name} · {g1.percent_change|percent:+} so với hôm trước"
+
+[[card]]
+kind = "chart"
+points = "n1.values.close|reverse"
+labels = ["{n1.values[-1].datetime|date}", "{n1.values[0].datetime|date}"]
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{g1.fifty_two_week.high|money:=g1.currency}", label = "Cao nhất năm" },
+  { value = "{g1.fifty_two_week.low|money:=g1.currency}", label = "Thấp nhất năm" },
+  { value = "{g1.is_market_open|map:true=Đang mở,false=Đã đóng}", label = "Sàn" },
+]
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "{g2.symbol}", subtitle = "{g2.name|truncate:30}", value = "{g2.close|money:=g2.currency}  {g2.percent_change|percent:+}", color = "{g2.percent_change|sign}", line = "n2.values.close|reverse", when = "{g2.symbol}" },
+  { title = "{g3.symbol}", subtitle = "{g3.name|truncate:30}", value = "{g3.close|money:=g3.currency}  {g3.percent_change|percent:+}", color = "{g3.percent_change|sign}", line = "n3.values.close|reverse", when = "{g3.symbol}" },
+]
+
+[[card]]
+kind = "note"
+text = "Giá của Twelve Data có thể chậm 15 phút, chỉ để xem, không dùng để mua bán."

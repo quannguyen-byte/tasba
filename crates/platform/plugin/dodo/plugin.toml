@@ -1,0 +1,94 @@
+name = "Dodo Payments"
+description = "Thanh toán thành công và doanh thu"
+group = "Bán hàng"
+icon = "i-dodo"
+interval = 600
+key_page = "https://app.dodopayments.com/developer/api-keys"
+guide = "https://docs.dodopayments.com/api-reference/introduction"
+
+[[step]]
+text = "Chọn Live rồi bấm Create API key."
+link = "https://app.dodopayments.com/developer/api-keys"
+
+[[step]]
+text = "Chọn None cho tất cả, riêng Payments chọn Read."
+
+[[step]]
+text = "Chép dòng API key vừa tạo."
+
+[[field]]
+key = "key"
+label = "Khoá thanh toán"
+placeholder = "aB12cD34…"
+help = "Lấy ở Developer → API Keys trong chế độ Live."
+secret = true
+
+[[field]]
+key = "currency"
+label = "Tiền nhận về"
+placeholder = "USD"
+help = "Điền mã tiền trên đơn, ví dụ USD."
+default = "USD"
+
+[[request]]
+name = "payments"
+url = "https://live.dodopayments.com/payments?status=succeeded&page_size=100&currency={field.currency}&created_at_gte={now|days_ago:31|iso}"
+headers = { Authorization = "Bearer {field.key}" }
+items = "items"
+has_more = "{page.items[99].payment_id}"
+next = "&page_number={page_number|subtract:1}"
+
+[bar]
+pieces = [
+  { number = "{payments.items|by_day:created_at:total_amount:1|sum|cents:=field.currency}" },
+  { dim = "{payments.items|by_day:created_at::1|sum|number} đơn" },
+  { line = "payments.items|by_day:created_at:total_amount:14", color = "accent" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-dodo"
+value = "{payments.items|by_day:created_at:total_amount:1|sum|cents:=field.currency}"
+unit = "hôm nay"
+note = "{payments.items|by_day:created_at::1|sum|number} đơn"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{payments.items|by_day:created_at:total_amount:7|sum|cents:=field.currency}", label = "7 ngày", note = "{payments.items|by_day:created_at::7|sum|number} đơn" },
+  { value = "{payments.items|by_day:created_at:total_amount:30|sum|cents:=field.currency}", label = "30 ngày", note = "{payments.items|by_day:created_at::30|sum|number} đơn" },
+]
+
+[[card]]
+kind = "chart"
+points = "payments.items|by_day:created_at:total_amount:30"
+columns = true
+labels = ["{now|days_ago:29|date}", "{now|days_ago:15|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "30 ngày qua"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Doanh thu", value = "{payments.items|by_day:created_at:total_amount:30|sum|cents:=field.currency}" },
+  { title = "Số đơn", value = "{payments.items|by_day:created_at::30|sum|number}" },
+]
+
+[[card]]
+kind = "heading"
+name = "Mới nhất"
+when = "{payments.items|count|map:0=,*=1}"
+
+[[card]]
+kind = "rows"
+repeat = "payments.items"
+limit = 4
+title = "{customer.name|or:Khách|truncate:40}"
+subtitle = "{created_at|ago}"
+value = "{total_amount|cents:=field.currency}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Dodo Payments", url = "https://app.dodopayments.com", primary = true }]

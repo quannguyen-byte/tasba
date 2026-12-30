@@ -1,0 +1,75 @@
+name = "LeetCode"
+description = "Số bài đã giải và chuỗi ngày"
+group = "Viết code"
+icon = "i-leetcode"
+interval = 1800
+
+[[step]]
+text = "Mở hồ sơ công khai của bạn trên LeetCode."
+link = "https://leetcode.com/profile/"
+
+[[step]]
+text = "Dán liên kết hồ sơ hoặc tên sau /u/."
+
+[[field]]
+key = "username"
+label = "Tên tài khoản"
+placeholder = "northwind"
+help = "Dùng tên trên liên kết hồ sơ, bỏ phần còn lại."
+
+[[request]]
+name = "l"
+url = "https://leetcode.com/graphql"
+method = "POST"
+headers = { Content-Type = "application/json", Referer = "https://leetcode.com" }
+body = '{"query":"query($u:String!){ allQuestionsCount { difficulty count } matchedUser(username:$u) { username profile { ranking } submitStatsGlobal { acSubmissionNum { difficulty count } } userCalendar { streak totalActiveDays submissionCalendar } } recentAcSubmissionList(username:$u, limit:5) { title titleSlug timestamp } }","variables":{"u":"{field.username}"}}'
+
+[bar]
+pieces = [
+  { number = "{l.data.matchedUser.submitStatsGlobal.acSubmissionNum[0].count|number}" },
+  { dim = "bài" },
+  { text = "chuỗi {l.data.matchedUser.userCalendar.streak} ngày", color = "warn", when = "{l.data.matchedUser.userCalendar.streak|map:0=}" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-leetcode"
+value = "{l.data.matchedUser.submitStatsGlobal.acSubmissionNum[0].count|number}"
+unit = "bài đã giải"
+note = "{l.data.matchedUser.username} · hạng {l.data.matchedUser.profile.ranking|number}"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Dễ", value = "{l.data.matchedUser.submitStatsGlobal.acSubmissionNum[1].count} / {l.data.allQuestionsCount[1].count|number}", progress_below = "{l.data.matchedUser.submitStatsGlobal.acSubmissionNum[1].count|divide:=l.data.allQuestionsCount[1].count}" },
+  { title = "Vừa", value = "{l.data.matchedUser.submitStatsGlobal.acSubmissionNum[2].count} / {l.data.allQuestionsCount[2].count|number}", progress_below = "{l.data.matchedUser.submitStatsGlobal.acSubmissionNum[2].count|divide:=l.data.allQuestionsCount[2].count}" },
+  { title = "Khó", value = "{l.data.matchedUser.submitStatsGlobal.acSubmissionNum[3].count} / {l.data.allQuestionsCount[3].count|number}", progress_below = "{l.data.matchedUser.submitStatsGlobal.acSubmissionNum[3].count|divide:=l.data.allQuestionsCount[3].count}" },
+]
+
+[[card]]
+kind = "heading"
+name = "{l.data.matchedUser.userCalendar.totalActiveDays} ngày có nộp bài trong năm"
+
+[[card]]
+kind = "heatmap"
+days = "l.data.matchedUser.userCalendar.submissionCalendar|json|by_day:::182"
+
+[[card]]
+kind = "heading"
+name = "Vừa giải"
+when = "{l.data.recentAcSubmissionList[0].title}"
+
+[[card]]
+kind = "rows"
+repeat = "l.data.recentAcSubmissionList"
+limit = 5
+title = "{title}"
+value = "{timestamp|ago}"
+link = "https://leetcode.com/problems/{titleSlug}/"
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Bài hôm nay", url = "https://leetcode.com/problemset/", primary = true },
+  { name = "Trang của bạn", url = "https://leetcode.com/u/{field.username}/" },
+]

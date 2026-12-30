@@ -1,0 +1,14 @@
+name: Feature request / Đề xuất
+description: Suggest an improvement / Đề xuất cải tiến
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? / Bạn đang muốn làm gì?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Tasba do? / Tasba nên làm gì?
+    validations: { required: true }

@@ -1,0 +1,87 @@
+name = "Supabase"
+description = "Lượt gọi API và tình trạng dự án"
+group = "Viết code"
+icon = "i-supabase"
+interval = 300
+key_page = "https://supabase.com/dashboard/account/tokens"
+guide = "https://supabase.com/dashboard/account/tokens"
+
+[login]
+server = "https://api.supabase.com"
+scopes = ["projects:read", "analytics:read", "organizations:read"]
+field = "key"
+
+[[step]]
+text = "Chọn Generate new token trong Access Tokens."
+link = "https://supabase.com/dashboard/account/tokens"
+
+[[step]]
+text = "Khoá cá nhân có quyền rộng, hãy chọn hạn dùng ngắn."
+
+[[step]]
+text = "Chép dòng Personal access token."
+
+[[field]]
+key = "key"
+label = "Khoá cá nhân"
+placeholder = "sbp_…"
+help = "Lấy trong Account → Access Tokens."
+secret = true
+
+[[field]]
+key = "project"
+label = "Dự án"
+placeholder = "abcdefghijklmnopqrst"
+help = "Dán liên kết dự án hoặc mã trước .supabase.co."
+
+[[request]]
+name = "health"
+url = "https://api.supabase.com/v1/projects/{field.project}/health?services=auth&services=db&services=realtime&services=rest&services=storage"
+headers = { Authorization = "Bearer {field.key}" }
+
+[[request]]
+name = "usage"
+url = "https://api.supabase.com/v1/projects/{field.project}/analytics/endpoints/usage.api-counts?interval=1day"
+headers = { Authorization = "Bearer {field.key}" }
+allow_error = true
+
+[bar]
+pieces = [
+  { number = "{usage.result.total_rest_requests|sum|short}" },
+  { dim = "lượt gọi" },
+  { dots = "health.status|map:ACTIVE_HEALTHY=good,COMING_UP=warn,UNHEALTHY=bad" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-supabase"
+value = "{usage.result.total_rest_requests|sum|number}"
+unit = "lượt gọi REST"
+note = "24 giờ qua · {field.project}"
+
+[[card]]
+kind = "chart"
+points = "usage.result.total_rest_requests"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{usage.result.total_auth_requests|sum|short}", label = "Auth" },
+  { value = "{usage.result.total_storage_requests|sum|short}", label = "Storage" },
+  { value = "{usage.result.total_realtime_requests|sum|short}", label = "Realtime" },
+]
+
+[[card]]
+kind = "heading"
+name = "Tình trạng"
+
+[[card]]
+kind = "rows"
+repeat = "health"
+title = "{name|map:auth=Auth,db=Cơ sở dữ liệu,realtime=Realtime,rest=REST,storage=Storage}"
+value = "{status|map:ACTIVE_HEALTHY=Tốt,COMING_UP=Đang khởi động,UNHEALTHY=Có lỗi}"
+color = "{status|map:ACTIVE_HEALTHY=good,COMING_UP=warn,UNHEALTHY=bad}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Supabase", url = "https://supabase.com/dashboard/project/{field.project}", primary = true }]

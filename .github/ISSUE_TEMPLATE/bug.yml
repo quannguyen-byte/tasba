@@ -1,0 +1,40 @@
+name: Bug report / Báo lỗi
+description: Something is broken / Có gì đó bị hỏng
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove personal data, tokens and notification text from screenshots.
+        Hãy che thông tin riêng, khoá và nội dung thông báo trong ảnh.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Chuyện gì xảy ra, bạn mong đợi gì?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Cách lặp lại
+      placeholder: |
+        1.
+        2.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Tasba version / Phiên bản Tasba
+      description: Settings → About / Cài đặt → Giới thiệu
+    validations: { required: true }
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build / Bản Windows
+      description: Press Win+R and run winver
+      placeholder: "11 24H2, 26100.2605"
+    validations: { required: true }
+  - type: input
+    id: screens
+    attributes:
+      label: Monitors and scaling / Màn hình và tỉ lệ
+      placeholder: "2560×1440 at 125 %, 1920×1080 at 100 %"

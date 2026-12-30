@@ -1,0 +1,1 @@
+{"type":"control_response","response":{"subtype":"success","request_id":"2","response":{"subscription_type":"max","rate_limits_available":true,"rate_limits":{"five_hour":null,"seven_day":{"utilization":19,"utilization_precise":19.0,"resets_at":"2026-12-28T02:00:00+00:00"}}}}}

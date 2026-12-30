@@ -1,0 +1,418 @@
+Cổ phiếu	Stocks
+Giá và đường 30 ngày của ba mã	Price and 30-day line for three symbols
+API key của Twelve Data, có gói miễn phí	Twelve Data API key, free plan available
+Mã thứ nhất	First symbol
+Mã thứ hai	Second symbol
+Mã thứ ba	Third symbol
+so với hôm trước	since yesterday
+Cao nhất năm	52-week high
+Thấp nhất năm	52-week low
+Đang mở	Open
+Đã đóng	Closed
+Sàn	Exchange
+Giá của Twelve Data có thể chậm 15 phút, chỉ để xem, không dùng để mua bán.	Twelve Data prices can lag by 15 minutes. For information only, not for trading.
+Tiền số	Crypto
+Giá, biến động 24 giờ và đường 7 ngày từ CoinGecko	Price, 24-hour change and 7-day line from CoinGecko
+Các đồng	Coins
+Cao 24h	24h high
+Thấp 24h	24h low
+Vốn hoá	Market cap
+7 ngày	7 days
+Hôm nay	Today
+Thị trường	Markets
+Mở CoinGecko	Open CoinGecko
+Lượt tải và các bản phát hành của một crate Rust	Downloads and releases of a Rust crate
+Tên crate	Crate name
+90 ngày	90 days
+Tổng tải	Total
+Bản mới	Latest
+Cập nhật	Updated
+Bản phát hành gần đây	Recent releases
+Mở trên crates.io	Open on crates.io
+Chép cargo add	Copy cargo add
+Người vào trang web và doanh thu	Website visitors and revenue
+API key của trang web	Website API key
+Mã website khi đăng nhập (nếu cần)	Website ID when signed in (if needed)
+người	visitors
+người vào	visitors
+7 ngày qua	last 7 days
+Lượt xem	Views
+Thoát ngay	Bounce rate
+Doanh thu	Revenue
+Mở DataFast	Open DataFast
+Số dư API còn lại	Remaining API balance
+hết tiền	out of credit
+còn lại	left
+Đang dùng được	Available
+Không đủ để gọi API	Too low to call the API
+Đã nạp	Topped up
+Được tặng	Granted
+Nạp thêm	Top up
+Xem mức dùng	See usage
+Thanh toán thành công và doanh thu	Successful payments and revenue
+Loại tiền muốn cộng	Currency to total
+đơn	orders
+hôm nay	today
+30 ngày	30 days
+30 ngày qua	Last 30 days
+Số đơn	Orders
+Mới nhất	Latest
+Khách	Customer
+Mở Dodo Payments	Open Dodo Payments
+Lượt bấm vào link rút gọn	Clicks on short links
+API key, cần gói Pro và quyền đọc analytics	API key, needs the Pro plan and analytics read access
+lượt bấm	clicks
+Đăng ký	Sign-ups
+Đơn hàng	Orders
+Mở Dub	Open Dub
+Người dùng hôm nay, 7 ngày, 28 ngày và trang xem nhiều	Users today, over 7 and 28 days, and top pages
+Khoá JSON của tài khoản dịch vụ Google (dán nội dung hoặc đường dẫn file)	Google service account JSON key (paste its content or a file path)
+Mã property GA4 (chỉ phần số)	GA4 property ID (digits only)
+người hôm nay	users today
+lượt xem	views
+28 ngày	28 days
+Trang xem nhiều	Top pages
+Thêm email của tài khoản dịch vụ với quyền Người xem trong quản trị property GA4.	Add the service account email as a Viewer in the GA4 property settings.
+Mở Google Analytics	Open Google Analytics
+Lượt bán và doanh thu	Sales and revenue
+Access token có quyền view_sales	Access token with view_sales
+lượt bán	sales
+Hoàn lại	Refunds
+Phí Gumroad	Gumroad fee
+Đã hoàn	Refunded
+Mở Gumroad	Open Gumroad
+Người theo dõi và số bài của tài khoản chuyên nghiệp	Followers and posts of a professional account
+Access token của tài khoản chuyên nghiệp (Business hoặc Creator)	Access token of a professional account (Business or Creator)
+người theo dõi	followers
+trong	in
+ngày	days
+Bài viết	Posts
+Thay đổi	Change
+từ	since
+Lưu mỗi ngày một lần từ	Saved once a day since
+: Instagram chỉ trả số hiện tại, không trả lịch sử.	: Instagram returns only the current number, not its history.
+Instagram chỉ trả số liệu cho tài khoản chuyên nghiệp (Doanh nghiệp hoặc Nhà sáng tạo).	Instagram returns figures only for professional accounts (Business or Creator).
+Mở Instagram	Open Instagram
+Số bài đã giải và chuỗi ngày	Problems solved and daily streak
+Tên tài khoản	Username
+bài	solved
+chuỗi	streak
+bài đã giải	solved
+hạng	rank
+Dễ	Easy
+Vừa	Medium
+Khó	Hard
+ngày có nộp bài trong năm	active days this year
+Vừa giải	Just solved
+Bài hôm nay	Today's problem
+Trang của bạn	Your profile
+Đơn hàng và doanh thu, tính ra USD	Orders and revenue in USD
+Tất cả đơn	All orders
+gần đây	recent
+Thuế trong đó	Tax included
+Đơn đã hoàn	Refunded orders
+Đã trả tiền	Paid
+Hoàn một phần	Partly refunded
+Gian lận	Fraudulent
+Mở Lemon Squeezy	Open Lemon Squeezy
+Việc đang giao cho bạn	Issues assigned to you
+đang làm	in progress
+gấp	urgent
+việc	issues
+chưa bắt đầu	not started
+Đang làm	In progress
+Gấp	Urgent
+Cao	High
+Thấp	Low
+Chưa bắt đầu	Not started
+Mở Linear	Open Linear
+Lượt tải và bản mới của một gói npm	Downloads and latest version of an npm package
+Tên gói	Package name
+lượt/tuần	downloads/week
+Hôm qua	Yesterday
+14 ngày gần nhất	Last 14 days
+Mở trên npm	Open on npm
+Chép lệnh cài	Copy install command
+Tiền còn lại và đã dùng	Credit left and used
+Đã dùng	Used
+Giao dịch và phần nhận về	Transactions and payout
+API key, chỉ cần quyền đọc Transactions	API key, needs only Transactions read access
+giao dịch	transactions
+Thuế	Tax
+Phí Paddle	Paddle fee
+Nhận về	Payout
+Giao dịch	Transaction
+Mở Paddle	Open Paddle
+Người vào trang web trong 7 ngày	Website visitors over 7 days
+Trang web	Website
+Máy chủ, đổi nếu bạn tự dựng Plausible	Server, change it if you host Plausible yourself
+Ở lại	Visit time
+Đến từ đâu	Sources
+Vào thẳng	Direct
+Đọc trang nào	Top pages
+Mở Plausible	Open Plausible
+Doanh thu, đơn hàng và doanh thu định kỳ	Revenue, orders and recurring revenue
+Organization access token, cần quyền metrics:read và orders:read	Organization access token with metrics:read and orders:read
+Múi giờ để chia ngày	Time zone for daily totals
+Mỗi tháng	Monthly
+thuê bao	subscribers
+Mở Polar	Open Polar
+Lượt tải và bản mới của một gói Python	Downloads and latest version of a Python package
+Mở trên PyPI	Open on PyPI
+Email vừa gửi và tới nơi hay chưa	Recent emails and whether they arrived
+API key, cần quyền Full access	API key with Full access
+lỗi	errors
+email hôm nay	emails today
+Số đo trên 100 email gần nhất	Based on the last 100 emails
+Đã tới	Delivered
+Đã mở	Opened
+Lỗi	Failed
+Đã bấm	Clicked
+Đã gửi	Sent
+Bị trả	Bounced
+Báo spam	Marked as spam
+Đã hẹn	Scheduled
+Đang chờ	Queued
+Chậm	Delayed
+Mở Resend	Open Resend
+Lượt bấm, lượt hiện và câu tìm nhiều nhất 28 ngày	Clicks, impressions and top queries over 28 days
+Trang web trong Search Console	Site in Search Console
+sc-domain:example.com hoặc https://example.com/	sc-domain:example.com or https://example.com/
+bấm	clicks
+28 ngày qua	last 28 days
+Lượt hiện	Impressions
+Tỉ lệ bấm	Click rate
+chưa có	none yet
+Vị trí TB	Avg. position
+Câu tìm nhiều nhất	Top queries
+hiện	impressions
+vị trí	position
+Thêm email của tài khoản dịch vụ với quyền chỉ xem trong Search Console để đọc số liệu.	Give the service account email read access in Search Console.
+Mở Search Console	Open Search Console
+Lỗi chưa xử lý trong 24 giờ	Unresolved issues in 24 hours
+Auth token, cần quyền event:read	Auth token with event:read
+Tên tổ chức trong địa chỉ Sentry	Organization name in your Sentry address
+Máy chủ	Server
+lỗi chưa xử lý	unresolved issues
+nghiêm trọng, trong 24 giờ	severe, last 24 hours
+Mở Sentry	Open Sentry
+Đơn hàng và doanh thu của cửa hàng	Store orders and revenue
+Tên miền cửa hàng	Store domain
+Admin API access token, cần quyền read_orders	Admin API access token with read_orders
+Sau hoàn trả	After refunds
+Đơn đã huỷ	Canceled orders
+Đơn	Order
+Chờ trả tiền	Awaiting payment
+Đã giữ tiền	Authorized
+Mở Shopify	Open Shopify
+Shopify trả tối đa 250 đơn mỗi lần, cửa hàng nhiều đơn hơn thì số 30 ngày chỉ tính 250 đơn mới nhất.	Shopify returns up to 250 orders at a time. Busier stores see 30-day totals for the latest 250 only.
+Doanh thu hôm nay, 7 ngày và 30 ngày	Revenue today, over 7 and 30 days
+Khoá hạn chế, chỉ cần quyền đọc Balance	Restricted key, needs only Balance read access
+Về ngân hàng	Paid out
+Hoàn tiền	Refunds
+Phí Stripe	Stripe fees
+Còn lại	Net
+Thanh toán	Payment
+Mở Stripe	Open Stripe
+Lượt gọi API và tình trạng dự án	API calls and project health
+Mã dự án, đứng trước .supabase.co	Project ID, the part before .supabase.co
+lượt gọi	calls
+lượt gọi REST	REST calls
+24 giờ qua	Last 24 hours
+Tình trạng	Health
+Cơ sở dữ liệu	Database
+Tốt	Good
+Đang khởi động	Starting
+Có lỗi	Unhealthy
+Mở Supabase	Open Supabase
+Dịch vụ còn sống không	Service status
+Dịch vụ	Services
+Trục trặc nhẹ	Minor issues
+Trục trặc lớn	Major outage
+Sập	Down
+Bảo trì	Maintenance
+Không rõ	Unknown
+Lấy từ trang trạng thái chính thức của từng hãng.	From each service's official status page.
+Các lần deploy gần đây	Recent deployments
+Team ID, bỏ trống nếu là tài khoản cá nhân	Team ID, leave empty for a personal account
+Đã lên	Ready
+Đang build	Building
+Đã huỷ	Canceled
+Gần đây	Recent
+Mở bản mới nhất	Open latest
+Bảng Vercel	Vercel dashboard
+Người theo dõi, đang theo và số bài trên X	Followers, following and posts on X
+Bearer token của X API (X tính tiền mỗi lần hỏi)	X API bearer token (X charges per request)
+Tên tài khoản (không có @)	Username (without @)
+Đang theo	Following
+: X chỉ trả số hiện tại, không trả lịch sử.	: X returns only the current number, not its history.
+X tính tiền cho mỗi lần hỏi API. Tasba chỉ hỏi 6 giờ một lần để tránh tốn phí.	X charges for each API request. Tasba asks only every 6 hours to keep the cost low.
+Mở X	Open X
+Người đăng ký và lượt xem của một kênh	Subscribers and views of a channel
+API key của Google Cloud, đã bật YouTube Data API	Google Cloud API key with YouTube Data API enabled
+Tên kênh	Channel name
+đăng ký	subscribers
+Video mới	New videos
+YouTube làm tròn số người đăng ký còn ba chữ số, nên thay đổi nhỏ không hiện ra.	YouTube rounds subscribers to three digits, so small changes do not show.
+Mở YouTube Studio	Open YouTube Studio
+Xem kênh	View channel
+Viết code	Code
+Bán hàng	Sales
+Trên mạng	Online
+Deploy tay	Manual deploy
+tentaikhoan	username
+ten-to-chuc	your-org
+ten-cua-hang.myshopify.com	your-store.myshopify.com
+@tenkenh	@channel
+C:\duong-dan\khoa.json	C:\path\key.json
+Mở API Keys của Twelve Data.	Open Twelve Data API Keys.
+Chép cả dòng API Key của gói đang dùng.	Copy the full API Key for your plan.
+Khoá Twelve Data	Twelve Data key
+Lấy ở API Keys, có gói miễn phí.	Find it in API Keys. A free plan is available.
+Mã cổ phiếu	Stock symbol
+Dùng mã trên sàn, ví dụ AAPL cho Apple.	Use the exchange symbol, e.g. AAPL for Apple.
+Có thể bỏ trống nếu chỉ xem một mã.	Leave blank to track one stock.
+Có thể thêm một mã trên sàn.	Optionally add another exchange symbol.
+Mở một đồng trên CoinGecko.	Open a coin on CoinGecko.
+Dán liên kết hoặc điền nhiều mã cách nhau bằng dấu phẩy.	Paste its link or enter IDs separated by commas.
+Lấy tên sau /coins/ trên CoinGecko.	Use the part after /coins/ on CoinGecko.
+Đơn vị tiền	Currency
+Dùng mã tiền, ví dụ VND hoặc USD.	Use a currency code such as VND or USD.
+Tìm gói Rust trên crates.io.	Find the Rust package on crates.io.
+Dán liên kết hoặc chép tên gói.	Paste its link or copy the package name.
+Tên gói Rust	Rust package
+Tên đứng sau /crates/ trong liên kết.	The name after /crates/ in the link.
+Chọn trang web rồi mở Website settings → API.	Select the website and go to Website settings → API.
+Tạo khoá cho riêng trang này rồi chép dòng Website API key.	Create a key for this site and copy the Website API key.
+Khoá trang web	Website key
+Chép khoá df_ của trang, tránh dùng khoá toàn tài khoản.	Copy the site's df_ key. Avoid account-wide keys.
+Mã trang web	Website ID
+Nếu có nhiều trang, lấy Website ID trong Settings.	For multiple sites, find the Website ID in Settings.
+Chọn Create new API key và đặt tên Tasba.	Choose Create new API key and name it Tasba.
+Chép cả khoá trước khi đóng cửa sổ.	Copy the entire key before closing the window.
+Khoá DeepSeek	DeepSeek key
+Khoá trong API Keys có thể dùng số dư của bạn.	The key from API Keys can spend your balance.
+Chọn Live rồi bấm Create API key.	Select Live and choose Create API key.
+Chọn None cho tất cả, riêng Payments chọn Read.	Set everything to None except Payments → Read.
+Chép dòng API key vừa tạo.	Copy the newly created API key.
+Khoá thanh toán	Payments key
+Lấy ở Developer → API Keys trong chế độ Live.	From Developer → API Keys in Live mode.
+Tiền nhận về	Payment currency
+Điền mã tiền trên đơn, ví dụ USD.	Use the currency on the order, such as USD.
+Chọn nhóm rồi mở Settings → API Keys.	Pick your workspace and open Settings → API Keys.
+Chỉ chọn Analytics → Read rồi chép dòng API key.	Select only Analytics → Read and copy the API key.
+Khoá thống kê	Analytics key
+Lấy ở API Keys của nhóm có gói hỗ trợ thống kê.	Use your workspace key on a plan with analytics.
+Bật Google Analytics Data API cho dự án.	Enable Google Analytics Data API for the project.
+Tạo tài khoản dịch vụ, bỏ qua bước cấp vai trò dự án.	Create a service account and skip project roles.
+Trong Keys, chọn Add key → Create new key → JSON.	In Keys, choose Add key → Create new key → JSON.
+Thêm email tài khoản đó làm Viewer trong Property access management.	Add its email as a Viewer in Property access management.
+Dán đường dẫn tệp và mã của trang cần xem.	Paste the file path and the property ID.
+Tệp khoá Google	Google key file
+Dán đường dẫn hoặc cả nội dung tệp JSON vừa tải.	Paste the path or full contents of the JSON file.
+Mã thuộc tính GA4	GA4 property ID
+Lấy số trong Property details hoặc dán liên kết báo cáo.	Use the number in Property details or paste a report link.
+Trong Applications, tạo ứng dụng riêng rồi chọn Edit.	Create a personal app under Applications and select Edit.
+Chọn Generate access token rồi chép cả dòng Access token.	Choose Generate access token and copy the Access token.
+Khoá bán hàng	Sales key
+Cần view_sales, khoá cá nhân có thể có thêm quyền.	Requires view_sales. Personal tokens can grant more access.
+Mở ứng dụng Meta có Instagram API with Instagram Login.	Open the Meta app with Instagram API with Instagram Login.
+Thêm tài khoản Business hoặc Creator trong API setup.	Add your Business or Creator account under API setup.
+Chỉ cần instagram_business_basic để đọc số liệu này.	Only instagram_business_basic is needed for these counts.
+Chọn Generate token rồi chép dòng Access token.	Select Generate token and copy the Access token.
+Khoá Instagram	Instagram key
+Lấy trong Instagram → API setup của ứng dụng Meta.	From Instagram → API setup in the Meta app.
+Mở hồ sơ công khai của bạn trên LeetCode.	Open your public LeetCode profile.
+Dán liên kết hồ sơ hoặc tên sau /u/.	Paste the profile link or the name after /u/.
+Dùng tên trên liên kết hồ sơ, bỏ phần còn lại.	Use the username from your profile link.
+Tắt Test mode và chọn tạo API key.	Turn off Test mode and create an API key.
+Đặt tên Tasba rồi chép cả dòng API key.	Name it Tasba and copy the entire API key.
+Khoá cửa hàng	Store key
+Khoá trong Settings → API có thể sửa dữ liệu.	Keys from Settings → API can change data.
+Trong Security & Access, tạo Personal API key.	In Security & Access, create a Personal API key.
+Chỉ chọn Read cho nhóm cần xem rồi chép cả khoá.	Choose only Read for the teams you need and copy the key.
+Khoá cá nhân	Personal key
+Lấy trong Account → Security & Access.	From Account → Security & Access.
+Tìm gói trên npm.	Find the package on npm.
+Tên gói npm	npm package
+Giữ cả phần @nhóm nếu tên gói có phần này.	Include the @scope if present.
+Chọn Create Key rồi đặt hạn mức chi tiêu thấp.	Select Create Key and set a low spending limit.
+Chép cả dòng API Key của tài khoản cá nhân.	Copy the entire personal API Key.
+Với tổ chức, tạo Management key chỉ đọc.	For an organization, create a read-only management key.
+Khoá đọc số dư	Balance key
+Lấy trong Keys hoặc Management Keys của tổ chức.	Use Keys or your organization's Management Keys.
+Ở chế độ Live, chọn New API key.	In Live mode, choose New API key.
+Chỉ bật Transactions → Read rồi chép dòng API key.	Enable only Transactions → Read and copy the API key.
+Khoá giao dịch	Transactions key
+Lấy trong Authentication → API keys.	From Authentication → API keys.
+Chọn nhóm có trang web rồi tạo Stats API key.	Select the team that owns the site and create a Stats API key.
+Chép cả dòng khoá chỉ đọc số liệu.	Copy the complete read-only stats key.
+Chọn Stats API trong Settings → API keys.	Select Stats API under Settings → API keys.
+Tên miền trang web	Site domain
+Chép đúng tên trang trong bảng Plausible.	Copy the site name from your Plausible dashboard.
+Máy chủ nhận khoá	Server receiving the key
+Chỉ đổi nếu bạn tự chạy Plausible.	Change only for self-hosted Plausible.
+Chọn tổ chức rồi mở Settings → Access Tokens.	Choose your organization and open Settings → Access Tokens.
+Chỉ chọn metrics:read và orders:read.	Select only metrics:read and orders:read.
+Tạo khoá rồi chép dòng Organization access token.	Create the key and copy the Organization access token.
+Khoá tổ chức	Organization key
+Chép khoá mới trong Access Tokens.	Copy the new key from Access Tokens.
+Múi giờ báo cáo	Report time zone
+Dùng tên vùng và thành phố, ví dụ Asia/Tokyo.	Use a region and city, e.g. Asia/Tokyo.
+Tìm gói Python trên PyPI.	Find the Python package on PyPI.
+Tên gói Python	Python package
+Tên đứng sau /project/ trong liên kết.	The name after /project/ in the link.
+Chọn Create API Key và đặt tên Tasba.	Choose Create API Key and name it Tasba.
+Đọc danh sách thư cần Full access, quyền này cũng cho phép gửi.	Listing emails requires Full access, which also allows sending.
+Khoá Resend	Resend key
+Lấy trong API Keys, chỉ dùng nếu bạn đồng ý cấp toàn quyền.	From API Keys. Use only if you accept full access.
+Bật Search Console API cho dự án.	Enable Search Console API for the project.
+Trong Users and permissions, thêm email tài khoản dịch vụ làm Restricted.	In Users and permissions, add the service account email as Restricted.
+Dán đường dẫn tệp và tên trang đã cấp quyền.	Paste the file path and the site you granted access to.
+Trang đã xác minh	Verified site
+Dán liên kết báo cáo hoặc dùng sc-domain:tên-miền.	Paste a report link or use sc-domain:domain.
+Tạo User Auth Token trong tài khoản Sentry.	Create a User Auth Token in your Sentry account.
+Chỉ chọn event:read rồi chép dòng Auth Token.	Select only event:read and copy the Auth Token.
+Lấy trong User Auth Tokens của Sentry.	From User Auth Tokens in Sentry.
+Tổ chức	Organization
+Dán liên kết nhóm hoặc chép tên trước .sentry.io.	Paste the organization link or the name before .sentry.io.
+Chỉ đổi nếu bạn tự chạy Sentry.	Change only for self-hosted Sentry.
+Chọn ứng dụng của cửa hàng trong Dev Dashboard.	Select the store app in Dev Dashboard.
+Chỉ cấp read_orders rồi cài ứng dụng vào cửa hàng.	Grant only read_orders and install the app in the store.
+Lấy access_token theo hướng dẫn cho ứng dụng nội bộ.	Get the access_token using the guide for your own store.
+Chép giá trị access_token, có thể hết hạn sau 24 giờ.	Copy the access_token value. It may expire after 24 hours.
+Lấy tên miền .myshopify.com trong Settings → Domains.	Find the .myshopify.com name in Settings → Domains.
+Khoá quản trị	Admin access key
+Dán Admin API access token, không dán Client secret.	Paste the Admin API access token. Keep the client secret private.
+Chọn Create restricted key và đặt tên Tasba.	Select Create restricted key and name it Tasba.
+Chọn Read cho Balance, các quyền khác để None.	Set Balance to Read and leave all other permissions at None.
+Chép dòng Restricted key bắt đầu bằng rk_live_.	Copy the Restricted key starting with rk_live_.
+Khoá chỉ đọc	Read-only key
+Lấy trong Restricted keys ở chế độ Live.	From Restricted keys in Live mode.
+Chọn Generate new token trong Access Tokens.	Choose Generate new token under Access Tokens.
+Khoá cá nhân có quyền rộng, hãy chọn hạn dùng ngắn.	Personal tokens grant broad access. Choose a short lifetime.
+Chép dòng Personal access token.	Copy the Personal access token.
+Lấy trong Account → Access Tokens.	From Account → Access Tokens.
+Dự án	Project
+Dán liên kết dự án hoặc mã trước .supabase.co.	Paste the project link or ID before .supabase.co.
+Trong Tokens, đặt tên Tasba và chọn nhóm cần xem.	Under Tokens, name it Tasba and select the team.
+Chọn hạn dùng ngắn rồi bấm Create.	Choose a short expiration and select Create.
+Chép cả dòng Token trước khi đóng cửa sổ.	Copy the entire Token before closing the window.
+Khoá Vercel	Vercel key
+Khoá trong Account → Tokens có thể sửa dự án.	Keys from Account → Tokens can change projects.
+Mã nhóm	Team ID
+Lấy Team ID trong Settings → General, có thể bỏ trống.	Optional. See Team ID in Settings → General.
+Mở ứng dụng trong Developer Console → Keys and tokens.	Open your app in Developer Console → Keys and tokens.
+Chọn quyền đọc nếu có, X có thể tính phí mỗi lần xem.	Choose read access if offered. X may charge per request.
+Chép dòng Bearer Token của ứng dụng.	Copy the app's Bearer Token.
+Khoá ứng dụng	App key
+Dùng Bearer Token trong Keys and tokens.	Use the Bearer Token under Keys and tokens.
+Tài khoản X	X account
+Dán liên kết hồ sơ hoặc tên có @.	Paste the profile link or @username.
+Bật YouTube Data API v3 cho dự án.	Enable YouTube Data API v3 for the project.
+Chọn Create credentials → API key.	Choose Create credentials → API key.
+Trong API restrictions, chỉ cho phép YouTube Data API v3.	Under API restrictions, allow only YouTube Data API v3.
+Lưu rồi chép cả dòng API key.	Save and copy the entire API key.
+Khoá YouTube	YouTube key
+Lấy trong Google Cloud → Credentials.	From Google Cloud → Credentials.
+Dán liên kết có @ hoặc tên sau youtube.com/.	Paste a link with @ or the handle after youtube.com/.

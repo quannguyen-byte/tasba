@@ -1,0 +1,69 @@
+name = "npm"
+description = "Lượt tải và bản mới của một gói npm"
+group = "Viết code"
+icon = "i-node"
+interval = 3600
+
+[[step]]
+text = "Tìm gói trên npm."
+link = "https://www.npmjs.com/search?q=react"
+
+[[step]]
+text = "Dán liên kết hoặc chép tên gói."
+
+[[field]]
+key = "package"
+label = "Tên gói npm"
+placeholder = "react"
+help = "Giữ cả phần @nhóm nếu tên gói có phần này."
+default = "react"
+
+[[request]]
+name = "week"
+url = "https://api.npmjs.org/downloads/range/last-month/{field.package}"
+
+[[request]]
+name = "package"
+url = "https://registry.npmjs.org/{field.package}/latest"
+
+[bar]
+pieces = [
+  { number = "{week.downloads[-7:].downloads|sum|short}" },
+  { dim = "{field.package}" },
+]
+
+[[card]]
+kind = "big_number"
+value = "{week.downloads[-7:].downloads|sum|short}"
+unit = "lượt/tuần"
+note = "{field.package} · v{package.version|or:?}"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{week.downloads[-1].downloads|short}", label = "Hôm qua" },
+  { value = "{week.downloads.downloads|sum|short}", label = "30 ngày" },
+  { value = "{package.version|or:—}", label = "Bản mới" },
+]
+
+[[card]]
+kind = "heading"
+name = "14 ngày gần nhất"
+
+[[card]]
+kind = "chart"
+points = "week.downloads[-14:].downloads"
+columns = true
+labels = ["{week.downloads[-14].day|date}", "{week.downloads[-7].day|date}", "{week.downloads[-1].day|date}"]
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở trên npm", url = "https://www.npmjs.com/package/{field.package}", primary = true },
+  { name = "Chép lệnh cài", copy = "npm i {field.package}" },
+]
+
+[[card]]
+kind = "note"
+text = "{package.description}"
+when = "{package.description}"

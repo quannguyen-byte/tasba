@@ -1,0 +1,19 @@
+[package]
+name = "pilune-setup"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "tasba-setup"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+pilune-core.workspace = true
+pilune-platform.workspace = true
+pilune-ui.workspace = true
+windows.workspace = true

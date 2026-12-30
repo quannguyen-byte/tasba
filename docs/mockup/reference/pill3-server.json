@@ -1,0 +1,9 @@
+{"width":318,"height":34,"parts":[
+{"class":"pill","x":0,"y":0,"w":318,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":-0.22,"y":0,"w":318.44,"h":34},
+{"class":"s","x":-0.22,"y":0,"w":318.44,"h":34},
+{"class":"m f-server","x":13.78,"y":9,"w":16,"h":16,"color":"rgb(255, 255, 255)"},
+{"class":"span","x":38.78,"y":7.94,"w":152.95,"h":18.13,"text":"api-server không trả lời","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"},
+{"class":"g","x":200.73,"y":7.94,"w":87.48,"h":18.13,"text":"api.du-an.dev","size":14.5,"weight":500,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"dot bad","x":297.22,"y":13.5,"w":7,"h":7,"background":"rgb(255, 98, 89)","radius":"50%"}
+]}

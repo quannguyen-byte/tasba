@@ -1,0 +1,67 @@
+name = "Sentry"
+description = "Lỗi chưa xử lý trong 24 giờ"
+group = "Viết code"
+icon = "i-sentry"
+interval = 300
+key_page = "https://sentry.io/settings/account/api/auth-tokens/"
+guide = "https://docs.sentry.io/account/auth-tokens/"
+
+[[step]]
+text = "Tạo User Auth Token trong tài khoản Sentry."
+link = "https://sentry.io/settings/account/api/auth-tokens/"
+
+[[step]]
+text = "Chỉ chọn event:read rồi chép dòng Auth Token."
+
+[[field]]
+key = "key"
+label = "Khoá cá nhân"
+placeholder = "sntryu_…"
+help = "Lấy trong User Auth Tokens của Sentry."
+secret = true
+
+[[field]]
+key = "org"
+label = "Tổ chức"
+placeholder = "northwind"
+help = "Dán liên kết nhóm hoặc chép tên trước .sentry.io."
+
+[[field]]
+key = "host"
+label = "Máy chủ nhận khoá"
+placeholder = "sentry.io"
+help = "Chỉ đổi nếu bạn tự chạy Sentry."
+default = "sentry.io"
+is_host = true
+
+[[request]]
+name = "issues"
+url = "https://{field.host}/api/0/organizations/{field.org}/issues/?query=is:unresolved&statsPeriod=24h&sort=freq&limit=25"
+headers = { Authorization = "Bearer {field.key}" }
+
+[bar]
+pieces = [
+  { number = "{issues|count}" },
+  { dim = "lỗi" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-sentry"
+value = "{issues|count}"
+unit = "lỗi chưa xử lý"
+note = "{issues|where:level=fatal/error|count} nghiêm trọng, trong 24 giờ"
+
+[[card]]
+kind = "rows"
+repeat = "issues"
+limit = 6
+title = "{title|truncate:46}"
+subtitle = "{shortId} · {project.slug} · {lastSeen|ago}"
+value = "{count|short}"
+color = "{level|map:fatal=bad,error=bad,warning=warn,*=}"
+link = "{permalink}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Sentry", url = "https://{field.host}/organizations/{field.org}/issues/", primary = true }]

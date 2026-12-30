@@ -1,0 +1,7 @@
+{"width":317,"height":34,"parts":[
+{"class":"pill","x":0,"y":0,"w":317,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":-0.15,"y":0,"w":317.3,"h":34},
+{"class":"s","x":-0.15,"y":0,"w":317.3,"h":34,"text":"Minh","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"},
+{"class":"c i-app-discord","x":13.85,"y":9,"w":16,"h":16},
+{"class":"g","x":79.88,"y":7.94,"w":223.27,"h":18.13,"text":"Tối nay 7 giờ nhé, mình đặt bàn rồi","size":14.5,"weight":500,"color":"rgba(255, 255, 255, 0.7)"}
+]}

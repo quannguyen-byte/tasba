@@ -1,0 +1,6 @@
+{"width":130,"height":34,"parts":[
+{"class":"pill shrink","x":0,"y":0,"w":130,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":-0.09,"y":0,"w":130.17,"h":34},
+{"class":"s","x":-0.09,"y":0,"w":130.17,"h":34,"text":"Đã chép mã","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"},
+{"class":"m f-checkmark-circle","x":13.91,"y":9,"w":16,"h":16,"color":"rgb(255, 255, 255)"}
+]}

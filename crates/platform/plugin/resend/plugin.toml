@@ -1,0 +1,74 @@
+name = "Resend"
+description = "Email vừa gửi và tới nơi hay chưa"
+group = "Viết code"
+icon = "i-resend"
+interval = 300
+key_page = "https://resend.com/api-keys"
+guide = "https://resend.com/api-keys"
+
+[[step]]
+text = "Chọn Create API Key và đặt tên Tasba."
+link = "https://resend.com/api-keys"
+
+[[step]]
+text = "Đọc danh sách thư cần Full access, quyền này cũng cho phép gửi."
+
+[[step]]
+text = "Chép cả khoá trước khi đóng cửa sổ."
+
+[[field]]
+key = "key"
+label = "Khoá Resend"
+placeholder = "re_…"
+help = "Lấy trong API Keys, chỉ dùng nếu bạn đồng ý cấp toàn quyền."
+secret = true
+
+[[request]]
+name = "emails"
+url = "https://api.resend.com/emails?limit=100"
+headers = { Authorization = "Bearer {field.key}" }
+
+[bar]
+pieces = [
+  { number = "{emails.data|by_day:created_at::1|sum}" },
+  { dim = "email" },
+  { text = "{emails.data|where:last_event=bounced/complained/failed|count} lỗi", color = "bad", when = "{emails.data|where:last_event=bounced/complained/failed|count|map:0=}" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-resend"
+value = "{emails.data|by_day:created_at::1|sum}"
+unit = "email hôm nay"
+note = "Số đo trên 100 email gần nhất"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{emails.data|where:last_event=delivered/opened/clicked|count}", label = "Đã tới" },
+  { value = "{emails.data|where:last_event=opened/clicked|count}", label = "Đã mở" },
+  { value = "{emails.data|where:last_event=bounced/complained/failed|count}", label = "Lỗi" },
+]
+
+[[card]]
+kind = "chart"
+points = "emails.data|by_day:created_at::7"
+columns = true
+labels = ["{now|days_ago:6|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "Mới nhất"
+
+[[card]]
+kind = "rows"
+repeat = "emails.data"
+limit = 5
+title = "{subject|truncate:44}"
+subtitle = "{to[0]} · {created_at|ago}"
+value = "{last_event|map:delivered=Đã tới,opened=Đã mở,clicked=Đã bấm,sent=Đã gửi,bounced=Bị trả,complained=Báo spam,failed=Lỗi,scheduled=Đã hẹn,queued=Đang chờ,delivery_delayed=Chậm}"
+color = "{last_event|map:delivered=good,opened=good,clicked=good,bounced=bad,complained=bad,failed=bad,delivery_delayed=warn,*=muted}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Resend", url = "https://resend.com/emails", primary = true }]

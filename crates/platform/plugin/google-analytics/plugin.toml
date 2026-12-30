@@ -1,0 +1,100 @@
+name = "Google Analytics"
+description = "Người dùng hôm nay, 7 ngày, 28 ngày và trang xem nhiều"
+group = "Trên mạng"
+icon = "i-google-analytics"
+interval = 900
+key_page = "https://console.cloud.google.com/iam-admin/serviceaccounts"
+guide = "https://analytics.google.com/"
+
+[[step]]
+text = "Bật Google Analytics Data API cho dự án."
+link = "https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com"
+
+[[step]]
+text = "Tạo tài khoản dịch vụ, bỏ qua bước cấp vai trò dự án."
+link = "https://console.cloud.google.com/iam-admin/serviceaccounts"
+
+[[step]]
+text = "Trong Keys, chọn Add key → Create new key → JSON."
+
+[[step]]
+text = "Thêm email tài khoản đó làm Viewer trong Property access management."
+link = "https://analytics.google.com/analytics/web/"
+
+[[step]]
+text = "Dán đường dẫn tệp và mã của trang cần xem."
+
+[[field]]
+key = "key_json"
+label = "Tệp khoá Google"
+placeholder = "C:\\Tasba\\key.json"
+help = "Dán đường dẫn hoặc cả nội dung tệp JSON vừa tải."
+secret = true
+
+[[field]]
+key = "property"
+label = "Mã thuộc tính GA4"
+placeholder = "123456789"
+help = "Lấy số trong Property details hoặc dán liên kết báo cáo."
+
+[google]
+key = "key_json"
+scopes = ["https://www.googleapis.com/auth/analytics.readonly"]
+
+[[request]]
+name = "report"
+url = "https://analyticsdata.googleapis.com/v1beta/properties/{field.property|url}:batchRunReports"
+method = "POST"
+headers = { Authorization = "Bearer {google.token}", Content-Type = "application/json" }
+body = '{"requests":[{"dateRanges":[{"startDate":"today","endDate":"today"}],"metrics":[{"name":"activeUsers"},{"name":"screenPageViews"}]},{"dateRanges":[{"startDate":"6daysAgo","endDate":"today"}],"metrics":[{"name":"activeUsers"}]},{"dateRanges":[{"startDate":"27daysAgo","endDate":"today"}],"metrics":[{"name":"activeUsers"},{"name":"screenPageViews"}]},{"dateRanges":[{"startDate":"27daysAgo","endDate":"today"}],"dimensions":[{"name":"date"}],"metrics":[{"name":"activeUsers"}],"orderBys":[{"dimension":{"dimensionName":"date"}}]},{"dateRanges":[{"startDate":"27daysAgo","endDate":"today"}],"dimensions":[{"name":"pagePath"}],"metrics":[{"name":"screenPageViews"}],"orderBys":[{"metric":{"metricName":"screenPageViews"},"desc":true}],"limit":5}]}'
+
+[bar]
+pieces = [
+  { number = "{report.reports[0].rows[0].metricValues[0].value|or:0|short}" },
+  { dim = "hôm nay" },
+  { columns = "report.reports[3].rows[-14:].metricValues.value|flatten" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-google-analytics"
+value = "{report.reports[0].rows[0].metricValues[0].value|or:0|number}"
+unit = "người hôm nay"
+note = "{report.reports[0].rows[0].metricValues[1].value|or:0|short} lượt xem · GA4 {field.property}"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{report.reports[1].rows[0].metricValues[0].value|or:0|short}", label = "7 ngày" },
+  { value = "{report.reports[2].rows[0].metricValues[0].value|or:0|short}", label = "28 ngày" },
+  { value = "{report.reports[2].rows[0].metricValues[1].value|or:0|short}", label = "Lượt xem", note = "28 ngày" },
+]
+
+[[card]]
+kind = "chart"
+points = "report.reports[3].rows.metricValues.value|flatten"
+columns = true
+labels = ["{now|days_ago:27|date}", "{now|days_ago:14|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "Trang xem nhiều"
+when = "{report.reports[4].rows[0].dimensionValues[0].value}"
+
+[[card]]
+kind = "rows"
+repeat = "report.reports[4].rows"
+limit = 5
+title = "{dimensionValues[0].value|truncate:36}"
+value = "{metricValues[0].value|number}"
+progress_below = "{metricValues[0].value|of_max:report.reports[4].rows.metricValues.value}"
+
+[[card]]
+kind = "note"
+text = "Thêm email của tài khoản dịch vụ với quyền Người xem trong quản trị property GA4."
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở Google Analytics", url = "https://analytics.google.com/analytics/web/#/p{field.property|url}/reports/intelligenthome", primary = true },
+]

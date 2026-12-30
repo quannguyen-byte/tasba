@@ -1,0 +1,53 @@
+name = "DeepSeek"
+description = "Số dư API còn lại"
+group = "Viết code"
+icon = "i-deepseek"
+interval = 900
+key_page = "https://platform.deepseek.com/api_keys"
+guide = "https://platform.deepseek.com/api_keys"
+
+[[step]]
+text = "Chọn Create new API key và đặt tên Tasba."
+link = "https://platform.deepseek.com/api_keys"
+
+[[step]]
+text = "Chép cả khoá trước khi đóng cửa sổ."
+
+[[field]]
+key = "key"
+label = "Khoá DeepSeek"
+placeholder = "sk-…"
+help = "Khoá trong API Keys có thể dùng số dư của bạn."
+secret = true
+
+[[request]]
+name = "balance"
+url = "https://api.deepseek.com/user/balance"
+headers = { Authorization = "Bearer {field.key}" }
+
+[bar]
+pieces = [
+  { number = "{balance.balance_infos[0].total_balance|money:=balance.balance_infos[0].currency}" },
+  { text = "hết tiền", color = "bad", when = "{balance.is_available|map:true=,false=1}" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-deepseek"
+value = "{balance.balance_infos[0].total_balance|money:=balance.balance_infos[0].currency}"
+unit = "còn lại"
+note = "{balance.is_available|map:true=Đang dùng được,false=Không đủ để gọi API}"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Đã nạp", value = "{balance.balance_infos[0].topped_up_balance|money:=balance.balance_infos[0].currency}" },
+  { title = "Được tặng", value = "{balance.balance_infos[0].granted_balance|money:=balance.balance_infos[0].currency}" },
+]
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Nạp thêm", url = "https://platform.deepseek.com/top_up", primary = true },
+  { name = "Xem mức dùng", url = "https://platform.deepseek.com/usage" },
+]

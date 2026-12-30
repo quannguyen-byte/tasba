@@ -1,0 +1,5 @@
+{"width":149,"height":34,"parts":[
+{"class":"pill shrink","x":0,"y":0,"w":149,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":0.14,"y":0,"w":148.72,"h":34},
+{"class":"s","x":0.14,"y":0,"w":148.72,"h":34,"text":"Thứ 5, 24 tháng 12","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"}
+]}

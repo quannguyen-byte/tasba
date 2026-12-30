@@ -1,0 +1,17 @@
+[package]
+name = "pilune-clean"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "tasba-clean"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+windows.workspace = true
+pilune-platform.workspace = true

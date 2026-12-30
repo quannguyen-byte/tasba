@@ -1,0 +1,86 @@
+name = "Gumroad"
+description = "Lượt bán và doanh thu"
+group = "Bán hàng"
+icon = "i-gumroad"
+interval = 600
+key_page = "https://app.gumroad.com/settings/advanced"
+guide = "https://app.gumroad.com/settings/advanced"
+
+[[step]]
+text = "Trong Applications, tạo ứng dụng riêng rồi chọn Edit."
+link = "https://app.gumroad.com/settings/advanced"
+
+[[step]]
+text = "Chọn Generate access token rồi chép cả dòng Access token."
+
+[[field]]
+key = "key"
+label = "Khoá bán hàng"
+placeholder = "aB12cD34…"
+help = "Cần view_sales, khoá cá nhân có thể có thêm quyền."
+secret = true
+
+[[request]]
+name = "sales"
+url = "https://api.gumroad.com/v2/sales?after={now|days_ago:31|iso:date}"
+headers = { Authorization = "Bearer {field.key}" }
+items = "sales"
+has_more = "{page.next_page_key}"
+next = "&page_key={page.next_page_key}"
+
+[bar]
+pieces = [
+  { number = "{sales.sales|where:refunded!=true|by_day:created_at:price:1|sum|cents:USD}" },
+  { dim = "{sales.sales|where:refunded!=true|by_day:created_at::1|sum|number} lượt bán" },
+  { line = "sales.sales|where:refunded!=true|by_day:created_at:price:14", color = "accent" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-gumroad"
+value = "{sales.sales|where:refunded!=true|by_day:created_at:price:1|sum|cents:USD}"
+unit = "hôm nay"
+note = "{sales.sales|where:refunded!=true|by_day:created_at::1|sum|number} lượt bán"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{sales.sales|where:refunded!=true|by_day:created_at:price:7|sum|cents:USD}", label = "7 ngày", note = "{sales.sales|where:refunded!=true|by_day:created_at::7|sum|number} lượt bán" },
+  { value = "{sales.sales|where:refunded!=true|by_day:created_at:price:30|sum|cents:USD}", label = "30 ngày", note = "{sales.sales|where:refunded!=true|by_day:created_at::30|sum|number} lượt bán" },
+  { value = "{sales.sales|where:refunded=true|count|number}", label = "Hoàn lại", note = "30 ngày" },
+]
+
+[[card]]
+kind = "chart"
+points = "sales.sales|where:refunded!=true|by_day:created_at:price:30"
+columns = true
+labels = ["{now|days_ago:29|date}", "{now|days_ago:15|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "30 ngày qua"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Doanh thu", value = "{sales.sales|where:refunded!=true|by_day:created_at:price:30|sum|cents:USD}" },
+  { title = "Phí Gumroad", value = "{sales.sales|where:refunded!=true|by_day:created_at:gumroad_fee:30|sum|multiply:-1|cents:USD}" },
+  { title = "Đã hoàn", value = "{sales.sales|where:refunded=true|by_day:created_at:price:30|sum|multiply:-1|cents:USD}" },
+]
+
+[[card]]
+kind = "heading"
+name = "Mới nhất"
+when = "{sales.sales|where:refunded!=true|count|map:0=,*=1}"
+
+[[card]]
+kind = "rows"
+repeat = "sales.sales|where:refunded!=true"
+limit = 4
+title = "{product_name|truncate:40}"
+subtitle = "{created_at|ago}"
+value = "{price|cents:USD}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Gumroad", url = "https://app.gumroad.com/dashboard/sales", primary = true }]

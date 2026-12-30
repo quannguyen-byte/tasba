@@ -1,0 +1,86 @@
+name = "Lemon Squeezy"
+description = "Đơn hàng và doanh thu, tính ra USD"
+group = "Bán hàng"
+icon = "i-lemon"
+interval = 600
+key_page = "https://app.lemonsqueezy.com/settings/api"
+guide = "https://app.lemonsqueezy.com/settings/api"
+
+[[step]]
+text = "Tắt Test mode và chọn tạo API key."
+link = "https://app.lemonsqueezy.com/settings/api"
+
+[[step]]
+text = "Đặt tên Tasba rồi chép cả dòng API key."
+
+[[field]]
+key = "key"
+label = "Khoá cửa hàng"
+placeholder = "eyJ0eXAi…"
+help = "Khoá trong Settings → API có thể sửa dữ liệu."
+secret = true
+
+[[request]]
+name = "orders"
+url = "https://api.lemonsqueezy.com/v1/orders?page%5Bsize%5D=100"
+headers = { Authorization = "Bearer {field.key}", Accept = "application/vnd.api+json" }
+items = "data"
+has_more = "{page.links.next}"
+next = "&page%5Bnumber%5D={page_number}"
+
+[bar]
+pieces = [
+  { number = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at:attributes.total_usd:1|sum|cents:USD}" },
+  { dim = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at::1|sum|number} đơn" },
+  { line = "orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at:attributes.total_usd:14", color = "accent" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-lemon"
+value = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at:attributes.total_usd:1|sum|cents:USD}"
+unit = "hôm nay"
+note = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at::1|sum|number} đơn"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at:attributes.total_usd:7|sum|cents:USD}", label = "7 ngày", note = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at::7|sum|number} đơn" },
+  { value = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at:attributes.total_usd:30|sum|cents:USD}", label = "30 ngày", note = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at::30|sum|number} đơn" },
+  { value = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|count|number}", label = "Tất cả đơn", note = "gần đây" },
+]
+
+[[card]]
+kind = "chart"
+points = "orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at:attributes.total_usd:30"
+columns = true
+labels = ["{now|days_ago:29|date}", "{now|days_ago:15|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "30 ngày qua"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Doanh thu", value = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at:attributes.total_usd:30|sum|cents:USD}" },
+  { title = "Thuế trong đó", value = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|by_day:attributes.created_at:attributes.tax_usd:30|sum|cents:USD}" },
+  { title = "Đơn đã hoàn", value = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|where:attributes.refunded=true|by_day:attributes.created_at:attributes.total_usd:30|sum|cents:USD}" },
+]
+
+[[card]]
+kind = "heading"
+name = "Mới nhất"
+when = "{orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed|count|map:0=,*=1}"
+
+[[card]]
+kind = "rows"
+repeat = "orders.data|where:attributes.test_mode!=true|where:attributes.status!=pending/failed"
+limit = 4
+title = "{attributes.first_order_item.product_name|truncate:40}"
+subtitle = "{attributes.status|map:paid=Đã trả tiền,refunded=Đã hoàn,partial_refund=Hoàn một phần,fraudulent=Gian lận} · {attributes.created_at|ago}"
+value = "{attributes.total_usd|cents:USD}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Lemon Squeezy", url = "https://app.lemonsqueezy.com/dashboard", primary = true }]

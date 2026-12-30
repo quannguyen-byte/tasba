@@ -1,0 +1,82 @@
+name = "Linear"
+description = "Việc đang giao cho bạn"
+group = "Viết code"
+icon = "i-linear"
+interval = 300
+key_page = "https://linear.app/settings/account/security"
+guide = "https://linear.app/settings/account/security"
+
+[login]
+server = "https://mcp.linear.app"
+scopes = ["read"]
+field = "key"
+resource = "https://mcp.linear.app/mcp"
+
+[[step]]
+text = "Trong Security & Access, tạo Personal API key."
+link = "https://linear.app/settings/account/security"
+
+[[step]]
+text = "Chỉ chọn Read cho nhóm cần xem rồi chép cả khoá."
+
+[[field]]
+key = "key"
+label = "Khoá cá nhân"
+placeholder = "lin_api_…"
+help = "Lấy trong Account → Security & Access."
+secret = true
+
+[[request]]
+name = "l"
+url = "https://api.linear.app/graphql"
+method = "POST"
+headers = { Authorization = "{field.key}", Content-Type = "application/json" }
+body = '{"query":"{ viewer { name assignedIssues(first: 50, orderBy: updatedAt, filter: { state: { type: { nin: [\"completed\", \"canceled\", \"duplicate\"] } } }) { nodes { identifier title url priority priorityLabel updatedAt state { name type } } } } }"}'
+
+[bar]
+pieces = [
+  { number = "{l.data.viewer.assignedIssues.nodes|where:state.type=started|count}" },
+  { dim = "đang làm" },
+  { text = "{l.data.viewer.assignedIssues.nodes|where:priority=1|count|map:0=} gấp", color = "bad", when = "{l.data.viewer.assignedIssues.nodes|where:priority=1|count|map:0=}" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-linear"
+value = "{l.data.viewer.assignedIssues.nodes|count}"
+unit = "việc"
+note = "{l.data.viewer.assignedIssues.nodes|where:state.type=started|count} đang làm · {l.data.viewer.assignedIssues.nodes|where:state.type!=started|count} chưa bắt đầu"
+
+[[card]]
+kind = "heading"
+name = "Đang làm"
+when = "{l.data.viewer.assignedIssues.nodes|where:state.type=started|count|map:0=}"
+
+[[card]]
+kind = "rows"
+repeat = "l.data.viewer.assignedIssues.nodes|where:state.type=started"
+limit = 5
+title = "{title}"
+subtitle = "{identifier} · {state.name} · {updatedAt|ago}"
+value = "{priorityLabel|map:Urgent=Gấp,High=Cao,Medium=Vừa,Low=Thấp,No priority=}"
+color = "{priority|map:1=bad,2=warn,*=}"
+link = "{url}"
+
+[[card]]
+kind = "heading"
+name = "Chưa bắt đầu"
+when = "{l.data.viewer.assignedIssues.nodes|where:state.type!=started|count|map:0=}"
+
+[[card]]
+kind = "rows"
+repeat = "l.data.viewer.assignedIssues.nodes|where:state.type!=started"
+limit = 5
+title = "{title}"
+subtitle = "{identifier} · {state.name} · {updatedAt|ago}"
+value = "{priorityLabel|map:Urgent=Gấp,High=Cao,Medium=Vừa,Low=Thấp,No priority=}"
+color = "{priority|map:1=bad,2=warn,*=}"
+link = "{url}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Linear", url = "https://linear.app", primary = true }]

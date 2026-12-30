@@ -1,0 +1,72 @@
+name = "PyPI"
+description = "Lượt tải và bản mới của một gói Python"
+group = "Viết code"
+icon = "i-pypi"
+interval = 3600
+
+[[step]]
+text = "Tìm gói Python trên PyPI."
+link = "https://pypi.org/search/?q=requests"
+
+[[step]]
+text = "Dán liên kết hoặc chép tên gói."
+
+[[field]]
+key = "package"
+label = "Tên gói Python"
+placeholder = "requests"
+help = "Tên đứng sau /project/ trong liên kết."
+default = "requests"
+
+[[request]]
+name = "downloads"
+url = "https://pypistats.org/api/packages/{field.package}/recent"
+
+[[request]]
+name = "days"
+url = "https://pypistats.org/api/packages/{field.package}/overall?mirrors=false"
+allow_error = true
+
+[[request]]
+name = "package"
+url = "https://pypi.org/pypi/{field.package}/json"
+allow_error = true
+
+[bar]
+pieces = [
+  { number = "{downloads.data.last_week|short}" },
+  { dim = "{field.package}" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-pypi"
+value = "{downloads.data.last_week|short}"
+unit = "lượt/tuần"
+note = "{field.package} · v{package.info.version|or:?}"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{downloads.data.last_day|short}", label = "Hôm qua" },
+  { value = "{downloads.data.last_month|short}", label = "30 ngày" },
+  { value = "{package.urls[0].upload_time_iso_8601|date}", label = "Bản mới" },
+]
+
+[[card]]
+kind = "chart"
+points = "days.data[-30:].downloads"
+columns = true
+labels = ["{days.data[-30].date|date}", "{days.data[-1].date|date}"]
+
+[[card]]
+kind = "note"
+text = "{package.info.summary}"
+when = "{package.info.summary}"
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở trên PyPI", url = "https://pypi.org/project/{field.package}/", primary = true },
+  { name = "Chép lệnh cài", copy = "pip install {field.package}" },
+]

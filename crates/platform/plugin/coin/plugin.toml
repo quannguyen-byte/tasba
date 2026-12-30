@@ -1,0 +1,77 @@
+name = "Tiền số"
+description = "Giá, biến động 24 giờ và đường 7 ngày từ CoinGecko"
+group = "Trên mạng"
+icon = "k-coin-multiple"
+interval = 300
+
+[[step]]
+text = "Mở một đồng trên CoinGecko."
+link = "https://www.coingecko.com/en/coins/bitcoin"
+
+[[step]]
+text = "Dán liên kết hoặc điền nhiều mã cách nhau bằng dấu phẩy."
+
+[[field]]
+key = "coin"
+label = "Các đồng"
+placeholder = "bitcoin,ethereum,solana"
+help = "Lấy tên sau /coins/ trên CoinGecko."
+default = "bitcoin,ethereum,solana"
+
+[[field]]
+key = "currency"
+label = "Đơn vị tiền"
+placeholder = "VND"
+help = "Dùng mã tiền, ví dụ VND hoặc USD."
+default = "VND"
+
+[[request]]
+name = "price"
+url = "https://api.coingecko.com/api/v3/coins/markets?vs_currency={field.currency}&ids={field.coin}&sparkline=true&price_change_percentage=24h"
+
+[bar]
+pieces = [
+  { number = "{price[0].current_price|money:=field.currency}" },
+  { text = "{price[0].price_change_percentage_24h|percent:+}", color = "{price[0].price_change_percentage_24h|sign}" },
+]
+
+[[card]]
+kind = "big_number"
+value = "{price[0].current_price|money:=field.currency}"
+unit = "{price[0].symbol|upper}"
+note = "{price[0].name} · 24h {price[0].price_change_percentage_24h|percent:+}"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{price[0].high_24h|money:=field.currency}", label = "Cao 24h" },
+  { value = "{price[0].low_24h|money:=field.currency}", label = "Thấp 24h" },
+  { value = "{price[0].market_cap|short}", label = "Vốn hoá" },
+]
+
+[[card]]
+kind = "chart"
+points = "price[0].sparkline_in_7d.price"
+columns = false
+labels = ["7 ngày", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "Thị trường"
+
+[[card]]
+kind = "rows"
+repeat = "price"
+limit = 6
+title = "{name}"
+subtitle = "{symbol|upper} · {price_change_percentage_24h|percent:+}"
+value = "{current_price|money:=field.currency}"
+color = "{price_change_percentage_24h|sign}"
+line = "sparkline_in_7d.price"
+link = "https://www.coingecko.com/en/coins/{id}"
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở CoinGecko", url = "https://www.coingecko.com", primary = true },
+]

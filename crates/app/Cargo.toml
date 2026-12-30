@@ -1,0 +1,28 @@
+[package]
+name = "pilune"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "tasba"
+path = "src/main.rs"
+
+[features]
+measure = ["pilune-ui/measure"]
+
+[lints]
+workspace = true
+
+[dependencies]
+pilune-core.workspace = true
+pilune-platform.workspace = true
+pilune-ui.workspace = true
+windows.workspace = true
+
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+pilune-ui = { workspace = true, features = ["sample"] }

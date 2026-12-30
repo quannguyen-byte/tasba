@@ -1,0 +1,86 @@
+name = "Paddle"
+description = "Giao dịch và phần nhận về"
+group = "Bán hàng"
+icon = "i-paddle"
+interval = 600
+key_page = "https://vendors.paddle.com/authentication-v2"
+guide = "https://vendors.paddle.com/authentication-v2"
+
+[[step]]
+text = "Ở chế độ Live, chọn New API key."
+link = "https://vendors.paddle.com/authentication-v2"
+
+[[step]]
+text = "Chỉ bật Transactions → Read rồi chép dòng API key."
+
+[[field]]
+key = "key"
+label = "Khoá giao dịch"
+placeholder = "pdl_live_apikey_…"
+help = "Lấy trong Authentication → API keys."
+secret = true
+
+[[request]]
+name = "payments"
+url = "https://api.paddle.com/transactions?status=completed&per_page=200&billed_at%5BGTE%5D={now|days_ago:31|iso}"
+headers = { Authorization = "Bearer {field.key}" }
+items = "data"
+has_more = "{page.meta.pagination.has_more}"
+next = "&after={page.data[-1].id}"
+
+[bar]
+pieces = [
+  { number = "{payments.data|by_day:billed_at:details.payout_totals.grand_total:1|sum|cents:=payments.data[0].details.payout_totals.currency_code}" },
+  { dim = "{payments.data|by_day:billed_at::1|sum|number} giao dịch" },
+  { line = "payments.data|by_day:billed_at:details.payout_totals.grand_total:14", color = "accent" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-paddle"
+value = "{payments.data|by_day:billed_at:details.payout_totals.grand_total:1|sum|cents:=payments.data[0].details.payout_totals.currency_code}"
+unit = "hôm nay"
+note = "{payments.data|by_day:billed_at::1|sum|number} giao dịch"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{payments.data|by_day:billed_at:details.payout_totals.grand_total:7|sum|cents:=payments.data[0].details.payout_totals.currency_code}", label = "7 ngày", note = "{payments.data|by_day:billed_at::7|sum|number} giao dịch" },
+  { value = "{payments.data|by_day:billed_at:details.payout_totals.grand_total:30|sum|cents:=payments.data[0].details.payout_totals.currency_code}", label = "30 ngày", note = "{payments.data|by_day:billed_at::30|sum|number} giao dịch" },
+]
+
+[[card]]
+kind = "chart"
+points = "payments.data|by_day:billed_at:details.payout_totals.grand_total:30"
+columns = true
+labels = ["{now|days_ago:29|date}", "{now|days_ago:15|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "30 ngày qua"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Doanh thu", value = "{payments.data|by_day:billed_at:details.payout_totals.grand_total:30|sum|cents:=payments.data[0].details.payout_totals.currency_code}" },
+  { title = "Thuế", value = "{payments.data|by_day:billed_at:details.payout_totals.tax:30|sum|multiply:-1|cents:=payments.data[0].details.payout_totals.currency_code}" },
+  { title = "Phí Paddle", value = "{payments.data|by_day:billed_at:details.payout_totals.fee:30|sum|multiply:-1|cents:=payments.data[0].details.payout_totals.currency_code}" },
+  { title = "Nhận về", value = "{payments.data|by_day:billed_at:details.payout_totals.earnings:30|sum|cents:=payments.data[0].details.payout_totals.currency_code}" },
+]
+
+[[card]]
+kind = "heading"
+name = "Mới nhất"
+when = "{payments.data|count|map:0=,*=1}"
+
+[[card]]
+kind = "rows"
+repeat = "payments.data"
+limit = 4
+title = "{details.line_items[0].product.name|or:Giao dịch|truncate:40}"
+subtitle = "{billed_at|ago}"
+value = "{details.totals.grand_total|cents:=item.currency_code}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Paddle", url = "https://vendors.paddle.com", primary = true }]

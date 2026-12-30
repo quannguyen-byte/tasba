@@ -1,0 +1,84 @@
+name = "Dub"
+description = "Lượt bấm vào link rút gọn"
+group = "Trên mạng"
+icon = "k-globe"
+interval = 900
+key_page = "https://app.dub.co/settings/tokens"
+guide = "https://app.dub.co/settings/tokens"
+
+[login]
+server = "https://app.dub.co"
+scopes = ["analytics.read"]
+field = "key"
+
+[[step]]
+text = "Chọn nhóm rồi mở Settings → API Keys."
+link = "https://app.dub.co/settings/tokens"
+
+[[step]]
+text = "Chỉ chọn Analytics → Read rồi chép dòng API key."
+
+[[field]]
+key = "key"
+label = "Khoá thống kê"
+placeholder = "dub_…"
+help = "Lấy ở API Keys của nhóm có gói hỗ trợ thống kê."
+secret = true
+
+[[request]]
+name = "totals"
+url = "https://api.dub.co/analytics?event=composite&groupBy=count&interval=7d"
+headers = { Authorization = "Bearer {field.key}" }
+
+[[request]]
+name = "days"
+url = "https://api.dub.co/analytics?event=clicks&groupBy=timeseries&interval=7d"
+headers = { Authorization = "Bearer {field.key}" }
+
+[[request]]
+name = "link"
+url = "https://api.dub.co/analytics?event=clicks&groupBy=top_links&interval=7d"
+headers = { Authorization = "Bearer {field.key}" }
+allow_error = true
+
+[bar]
+pieces = [
+  { number = "{totals.clicks|short}" },
+  { dim = "lượt bấm" },
+  { columns = "days.clicks" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "k-globe"
+value = "{totals.clicks|number}"
+unit = "lượt bấm"
+note = "7 ngày qua"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{totals.leads|number}", label = "Đăng ký" },
+  { value = "{totals.sales|number}", label = "Đơn hàng" },
+  { value = "{totals.saleAmount|cents:USD}", label = "Doanh thu" },
+]
+
+[[card]]
+kind = "chart"
+points = "days.clicks"
+columns = true
+labels = ["{days[0].start|date}", "Hôm nay"]
+
+[[card]]
+kind = "rows"
+repeat = "link"
+limit = 5
+title = "{domain}/{key}"
+subtitle = "{url|truncate:44}"
+value = "{clicks|number}"
+progress_below = "{clicks|of_max:link.clicks}"
+link = "{shortLink}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Dub", url = "https://app.dub.co", primary = true }]

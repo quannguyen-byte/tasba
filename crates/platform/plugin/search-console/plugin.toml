@@ -1,0 +1,116 @@
+name = "Search Console"
+description = "Lượt bấm, lượt hiện và câu tìm nhiều nhất 28 ngày"
+group = "Trên mạng"
+icon = "i-search-console"
+interval = 3600
+key_page = "https://console.cloud.google.com/iam-admin/serviceaccounts"
+guide = "https://search.google.com/search-console"
+
+[[step]]
+text = "Bật Search Console API cho dự án."
+link = "https://console.cloud.google.com/apis/library/searchconsole.googleapis.com"
+
+[[step]]
+text = "Tạo tài khoản dịch vụ, bỏ qua bước cấp vai trò dự án."
+link = "https://console.cloud.google.com/iam-admin/serviceaccounts"
+
+[[step]]
+text = "Trong Keys, chọn Add key → Create new key → JSON."
+
+[[step]]
+text = "Trong Users and permissions, thêm email tài khoản dịch vụ làm Restricted."
+link = "https://search.google.com/search-console/users"
+
+[[step]]
+text = "Dán đường dẫn tệp và tên trang đã cấp quyền."
+
+[[field]]
+key = "key_json"
+label = "Tệp khoá Google"
+placeholder = "C:\\Tasba\\key.json"
+help = "Dán đường dẫn hoặc cả nội dung tệp JSON vừa tải."
+secret = true
+
+[[field]]
+key = "site"
+label = "Trang đã xác minh"
+placeholder = "sc-domain:example.com"
+help = "Dán liên kết báo cáo hoặc dùng sc-domain:tên-miền."
+
+[google]
+key = "key_json"
+scopes = ["https://www.googleapis.com/auth/webmasters.readonly"]
+
+[[request]]
+name = "totals"
+url = "https://searchconsole.googleapis.com/webmasters/v3/sites/{field.site|url}/searchAnalytics/query"
+method = "POST"
+headers = { Authorization = "Bearer {google.token}", Content-Type = "application/json" }
+body = '{"startDate":"{now|days_ago:27|iso:date}","endDate":"{now|iso:date}"}'
+
+[[request]]
+name = "days"
+url = "https://searchconsole.googleapis.com/webmasters/v3/sites/{field.site|url}/searchAnalytics/query"
+method = "POST"
+headers = { Authorization = "Bearer {google.token}", Content-Type = "application/json" }
+body = '{"startDate":"{now|days_ago:27|iso:date}","endDate":"{now|iso:date}","dimensions":["date"],"rowLimit":28}'
+
+[[request]]
+name = "queries"
+url = "https://searchconsole.googleapis.com/webmasters/v3/sites/{field.site|url}/searchAnalytics/query"
+method = "POST"
+headers = { Authorization = "Bearer {google.token}", Content-Type = "application/json" }
+body = '{"startDate":"{now|days_ago:27|iso:date}","endDate":"{now|iso:date}","dimensions":["query"],"rowLimit":5}'
+allow_error = true
+
+[bar]
+pieces = [
+  { number = "{totals.rows[0].clicks|or:0|short}" },
+  { dim = "bấm" },
+  { line = "days.rows.clicks", color = "accent" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-search-console"
+value = "{totals.rows[0].clicks|or:0|number}"
+unit = "lượt bấm"
+note = "{field.site} · 28 ngày qua"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{totals.rows[0].impressions|or:0|short}", label = "Lượt hiện" },
+  { value = "{totals.rows[0].ctr|multiply:100|percent|or:0%}", label = "Tỉ lệ bấm" },
+  { value = "{totals.rows[0].position|number:1|or:chưa có}", label = "Vị trí TB" },
+]
+
+[[card]]
+kind = "chart"
+points = "days.rows.clicks"
+columns = true
+labels = ["{days.rows[0].keys[0]|date}", "{days.rows[-1].keys[0]|date}"]
+
+[[card]]
+kind = "heading"
+name = "Câu tìm nhiều nhất"
+when = "{queries.rows[0].keys[0]}"
+
+[[card]]
+kind = "rows"
+repeat = "queries.rows"
+limit = 5
+title = "{keys[0]|truncate:34}"
+subtitle = "{impressions|short} hiện · vị trí {position|number:1}"
+value = "{clicks|number}"
+progress_below = "{clicks|of_max:queries.rows.clicks}"
+
+[[card]]
+kind = "note"
+text = "Thêm email của tài khoản dịch vụ với quyền chỉ xem trong Search Console để đọc số liệu."
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở Search Console", url = "https://search.google.com/search-console/performance/search-analytics?resource_id={field.site|url}", primary = true },
+]

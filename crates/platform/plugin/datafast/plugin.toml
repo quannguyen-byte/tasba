@@ -1,0 +1,82 @@
+name = "DataFast"
+description = "Người vào trang web và doanh thu"
+group = "Trên mạng"
+icon = "k-data-trending"
+interval = 900
+key_page = "https://datafa.st/dashboard"
+guide = "https://datafa.st/docs/api/authentication"
+
+[login]
+server = "https://datafa.st"
+scopes = ["analytics:read", "websites:read"]
+field = "key"
+resource = "https://datafa.st/api/mcp"
+
+[[step]]
+text = "Chọn trang web rồi mở Website settings → API."
+link = "https://datafa.st/dashboard"
+
+[[step]]
+text = "Tạo khoá cho riêng trang này rồi chép dòng Website API key."
+
+[[field]]
+key = "key"
+label = "Khoá trang web"
+placeholder = "df_…"
+help = "Chép khoá df_ của trang, tránh dùng khoá toàn tài khoản."
+secret = true
+
+[[field]]
+key = "website"
+label = "Mã trang web"
+placeholder = "abc123…"
+help = "Nếu có nhiều trang, lấy Website ID trong Settings."
+optional = true
+
+[[request]]
+name = "days"
+mcp = "https://datafa.st/api/mcp"
+tool = "datafast_analytics_timeseries"
+arguments = { websiteId = "{field.website}", fields = "visitors,pageviews,revenue", interval = "day", startAt = "{now|days_ago:6|iso:date}", endAt = "{now|iso:date}" }
+url = "https://datafa.st/api/v1/analytics/timeseries?fields=visitors,pageviews,revenue&interval=day&startAt={now|days_ago:6|iso:date}&endAt={now|iso:date}"
+headers = { Authorization = "Bearer {field.key}" }
+
+[[request]]
+name = "totals"
+mcp = "https://datafa.st/api/mcp"
+tool = "datafast_analytics_overview"
+arguments = { websiteId = "{field.website}", startAt = "{now|days_ago:6|iso:date}", endAt = "{now|iso:date}" }
+url = "https://datafa.st/api/v1/analytics/overview?startAt={now|days_ago:6|iso:date}&endAt={now|iso:date}"
+headers = { Authorization = "Bearer {field.key}" }
+
+[bar]
+pieces = [
+  { number = "{totals.data[0].visitors|short}" },
+  { dim = "người" },
+  { columns = "days.data.visitors" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "k-data-trending"
+value = "{totals.data[0].visitors|number}"
+unit = "người vào"
+note = "7 ngày qua"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{totals.data[0].pageviews|short}", label = "Lượt xem" },
+  { value = "{totals.data[0].bounce_rate|number:0}%", label = "Thoát ngay" },
+  { value = "{totals.data[0].revenue|money:=totals.data[0].currency}", label = "Doanh thu" },
+]
+
+[[card]]
+kind = "chart"
+points = "days.data.visitors"
+columns = true
+labels = ["{now|days_ago:6|date}", "Hôm nay"]
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở DataFast", url = "https://datafa.st/dashboard", primary = true }]

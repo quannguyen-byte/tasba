@@ -1,0 +1,12 @@
+{"width":288,"height":34,"parts":[
+{"class":"pill","x":0,"y":0,"w":288,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":0,"y":0,"w":288,"h":34},
+{"class":"s","x":0,"y":0,"w":288,"h":34},
+{"class":"cov","x":6,"y":5.5,"w":23,"h":23,"radius":"6.5px"},
+{"class":"el","x":38,"y":7.94,"w":101.31,"h":18.13,"text":"Jeux de vagues","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"},
+{"class":"eq r","x":256.5,"y":10,"w":17.5,"h":14},
+{"class":"i","x":256.5,"y":10,"w":2.5,"h":14,"background":"color(srgb 0.922667 0.781647 0.706588)","radius":"2px"},
+{"class":"i","x":261.5,"y":10,"w":2.5,"h":14,"background":"color(srgb 0.922667 0.781647 0.706588)","radius":"2px"},
+{"class":"i","x":266.5,"y":10,"w":2.5,"h":14,"background":"color(srgb 0.922667 0.781647 0.706588)","radius":"2px"},
+{"class":"i","x":271.5,"y":10,"w":2.5,"h":14,"background":"color(srgb 0.922667 0.781647 0.706588)","radius":"2px"}
+]}

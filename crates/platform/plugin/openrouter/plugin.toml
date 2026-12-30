@@ -1,0 +1,63 @@
+name = "OpenRouter"
+description = "Tiền còn lại và đã dùng"
+group = "Viết code"
+icon = "i-openrouter"
+interval = 900
+key_page = "https://openrouter.ai/settings/keys"
+guide = "https://openrouter.ai/settings/keys"
+
+[login]
+server = "https://openrouter.ai"
+scopes = []
+field = "key"
+
+[[step]]
+text = "Chọn Create Key rồi đặt hạn mức chi tiêu thấp."
+link = "https://openrouter.ai/settings/keys"
+
+[[step]]
+text = "Chép cả dòng API Key của tài khoản cá nhân."
+
+[[step]]
+text = "Với tổ chức, tạo Management key chỉ đọc."
+link = "https://openrouter.ai/settings/management-keys"
+
+[[field]]
+key = "key"
+label = "Khoá đọc số dư"
+placeholder = "sk-or-v1-…"
+help = "Lấy trong Keys hoặc Management Keys của tổ chức."
+secret = true
+
+[[request]]
+name = "balance"
+url = "https://openrouter.ai/api/v1/credits"
+headers = { Authorization = "Bearer {field.key}" }
+
+[bar]
+pieces = [
+  { number = "{balance.data.total_credits|subtract:=balance.data.total_usage|money:USD}" },
+  { ring = "{balance.data.total_credits|subtract:=balance.data.total_usage|divide:=balance.data.total_credits}" },
+]
+
+[[card]]
+kind = "big_number"
+value = "{balance.data.total_credits|subtract:=balance.data.total_usage|money:USD}"
+unit = "còn lại"
+note = "Đã nạp {balance.data.total_credits|money:USD}"
+ring = "{balance.data.total_credits|subtract:=balance.data.total_usage|divide:=balance.data.total_credits}"
+ring_text = "{balance.data.total_credits|subtract:=balance.data.total_usage|divide:=balance.data.total_credits|multiply:100|number:0}%"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Đã nạp", value = "{balance.data.total_credits|money:USD}" },
+  { title = "Đã dùng", value = "{balance.data.total_usage|money:USD}" },
+]
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Nạp thêm", url = "https://openrouter.ai/settings/credits", primary = true },
+  { name = "Xem mức dùng", url = "https://openrouter.ai/activity" },
+]

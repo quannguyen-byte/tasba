@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report / Báo lỗi bảo mật
+    url: https://github.com/quannguyen-byte/tasba/security/advisories/new
+    about: Please report privately / Vui lòng báo riêng

@@ -1,0 +1,158 @@
+{
+  "readAt": "2026-12-24T07:05:00.000Z",
+  "cached": true,
+  "accounts": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001:codex",
+      "driver": "codex",
+      "displayName": "Test User",
+      "email": "secret-codex@example.test",
+      "plan": "ChatGPT Plus Subscription",
+      "sourceLabel": null,
+      "limits": {
+        "checkedAt": "2026-12-24T07:02:00.000Z",
+        "windows": [
+          {
+            "id": "primary",
+            "kind": "session",
+            "label": "Session",
+            "usedPercent": 31,
+            "resetsAt": "2026-12-24T10:10:00.000Z",
+            "windowDurationMins": 300,
+            "remainingPercent": 69
+          },
+          {
+            "id": "secondary",
+            "kind": "weekly",
+            "label": "Weekly",
+            "usedPercent": 8,
+            "resetsAt": "2026-12-30T14:40:00.000Z",
+            "windowDurationMins": 10080,
+            "remainingPercent": 92
+          }
+        ],
+        "resetCredits": { "availableCount": 0 }
+      }
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000001:claudeAgent",
+      "driver": "claudeAgent",
+      "displayName": "Test User",
+      "email": "secret-claude@example.test",
+      "plan": "Claude Pro Subscription",
+      "sourceLabel": null,
+      "limits": {
+        "checkedAt": "2026-12-24T07:03:00.000Z",
+        "windows": [
+          {
+            "id": "five_hour",
+            "kind": "session",
+            "label": "Session",
+            "usedPercent": 62,
+            "resetsAt": "2026-12-24T08:15:00.000Z",
+            "windowDurationMins": 300,
+            "remainingPercent": 38
+          },
+          {
+            "id": "seven_day",
+            "kind": "weekly",
+            "label": "Weekly",
+            "usedPercent": 23,
+            "resetsAt": "2026-12-28T02:00:00.000Z",
+            "windowDurationMins": 10080,
+            "remainingPercent": 77
+          }
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000001:antigravity",
+      "driver": "antigravity",
+      "displayName": "Test One",
+      "email": "secret-agy1@example.test",
+      "plan": "Google account",
+      "sourceLabel": null,
+      "limits": {
+        "checkedAt": "2026-12-24T07:01:00.000Z",
+        "windows": [
+          {
+            "id": "gemini-5h",
+            "kind": "session",
+            "label": "Session",
+            "usedPercent": 24.6,
+            "resetsAt": "2026-12-24T11:00:00.000Z",
+            "windowDurationMins": 300,
+            "remainingPercent": 75
+          },
+          {
+            "id": "gemini-weekly",
+            "kind": "weekly",
+            "label": "Weekly",
+            "usedPercent": 41.2,
+            "resetsAt": "2026-12-28T02:00:00.000Z",
+            "windowDurationMins": 10080,
+            "remainingPercent": 59
+          },
+          {
+            "id": "3p-5h",
+            "kind": "session",
+            "label": "Claude and GPT session",
+            "usedPercent": 90,
+            "windowDurationMins": 300,
+            "remainingPercent": 10
+          },
+          {
+            "id": "3p-weekly",
+            "kind": "weekly",
+            "label": "Claude and GPT weekly",
+            "usedPercent": 80,
+            "resetsAt": "2026-12-28T02:00:00.000Z",
+            "windowDurationMins": 10080,
+            "remainingPercent": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000001:antigravity_2",
+      "driver": "antigravity",
+      "displayName": "Test Two",
+      "email": "secret-agy2@example.test",
+      "plan": "Google account",
+      "sourceLabel": null,
+      "limits": {
+        "checkedAt": "2026-12-24T07:01:00.000Z",
+        "windows": [
+          {
+            "id": "gemini-5h",
+            "kind": "session",
+            "label": "Session",
+            "usedPercent": 10.0,
+            "resetsAt": "2026-12-24T11:30:00.000Z",
+            "windowDurationMins": 300,
+            "remainingPercent": 90
+          },
+          {
+            "id": "gemini-weekly",
+            "kind": "weekly",
+            "label": "Weekly",
+            "usedPercent": 15.0,
+            "resetsAt": "2026-12-28T02:00:00.000Z",
+            "windowDurationMins": 10080,
+            "remainingPercent": 85
+          },
+          {
+            "id": "3p-5h",
+            "kind": "session",
+            "label": "Claude and GPT session",
+            "usedPercent": 50,
+            "windowDurationMins": 300,
+            "remainingPercent": 50
+          }
+        ]
+      }
+    }
+  ],
+  "quotaSources": [],
+  "notices": []
+}

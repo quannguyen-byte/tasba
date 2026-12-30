@@ -1,0 +1,91 @@
+name = "X"
+description = "Người theo dõi, đang theo và số bài trên X"
+group = "Trên mạng"
+icon = "i-x"
+interval = 21600
+key_page = "https://developer.x.com/en/portal/dashboard"
+guide = "https://developer.x.com/en/portal/dashboard"
+
+[[step]]
+text = "Mở ứng dụng trong Developer Console → Keys and tokens."
+link = "https://developer.x.com/en/portal/dashboard"
+
+[[step]]
+text = "Chọn quyền đọc nếu có, X có thể tính phí mỗi lần xem."
+
+[[step]]
+text = "Chép dòng Bearer Token của ứng dụng."
+
+[[field]]
+key = "key"
+label = "Khoá ứng dụng"
+placeholder = "AAAA…"
+help = "Dùng Bearer Token trong Keys and tokens."
+secret = true
+
+[[field]]
+key = "username"
+label = "Tài khoản X"
+placeholder = "northwind"
+help = "Dán liên kết hồ sơ hoặc tên có @."
+
+[[request]]
+name = "u"
+url = "https://api.x.com/2/users/by/username/{field.username|url}?user.fields=public_metrics"
+headers = { Authorization = "Bearer {field.key}" }
+
+[[remember]]
+name = "followers"
+value = "{u.data.public_metrics.followers_count}"
+
+[bar]
+pieces = [
+  { number = "{u.data.public_metrics.followers_count|short}" },
+  { text = "{remember.followers[-1].value|subtract:=remember.followers[0].value|number:+}", color = "{remember.followers[-1].value|subtract:=remember.followers[0].value|sign}", when = "{remember.followers[1].date}" },
+  { line = "remember.followers.value", color = "{remember.followers[-1].value|subtract:=remember.followers[0].value|sign}", when = "{remember.followers[1].date}" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-x"
+value = "{u.data.public_metrics.followers_count|number}"
+unit = "người theo dõi"
+note = "@{u.data.username} · {remember.followers[-1].value|subtract:=remember.followers[0].value|number:+} trong {remember.followers|count|subtract:1} ngày"
+when = "{remember.followers[1].date}"
+
+[[card]]
+kind = "big_number"
+icon = "i-x"
+value = "{u.data.public_metrics.followers_count|number}"
+unit = "người theo dõi"
+note = "@{u.data.username}"
+when = "{remember.followers[1].date|map:=1,*=}"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{u.data.public_metrics.following_count|number}", label = "Đang theo" },
+  { value = "{u.data.public_metrics.tweet_count|number}", label = "Bài viết" },
+]
+
+[[card]]
+kind = "chart"
+points = "remember.followers.value"
+columns = false
+labels = ["{remember.followers[0].date|date}", "Hôm nay"]
+when = "{remember.followers[1].date}"
+
+[[card]]
+kind = "note"
+text = "Lưu mỗi ngày một lần từ {remember.followers[0].date|date}: X chỉ trả số hiện tại, không trả lịch sử."
+when = "{remember.followers[0].date}"
+
+[[card]]
+kind = "note"
+text = "X tính tiền cho mỗi lần hỏi API. Tasba chỉ hỏi 6 giờ một lần để tránh tốn phí."
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở X", url = "https://x.com/{u.data.username|url}", primary = true },
+]

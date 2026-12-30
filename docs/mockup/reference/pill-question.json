@@ -1,0 +1,9 @@
+{"width":336,"height":34,"parts":[
+{"class":"pill shrink","x":0,"y":0,"w":336,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":-0.09,"y":0,"w":336.19,"h":34},
+{"class":"s","x":-0.09,"y":0,"w":336.19,"h":34},
+{"class":"c i-claude","x":13.91,"y":9,"w":16,"h":16},
+{"class":"span","x":38.91,"y":7.94,"w":98.28,"h":18.13,"text":"Claude hỏi bạn","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"},
+{"class":"g","x":146.19,"y":7.94,"w":135.34,"h":18.13,"text":"Sửa lỗi phiên hết hạn","size":14.5,"weight":500,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"go","x":290.53,"y":5,"w":40.56,"h":24,"text":"Mở","size":13,"weight":650,"color":"rgb(0, 0, 0)","background":"rgb(221, 159, 126)","radius":"12px"}
+]}

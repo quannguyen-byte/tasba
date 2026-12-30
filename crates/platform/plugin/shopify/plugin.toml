@@ -1,0 +1,101 @@
+name = "Shopify"
+description = "Đơn hàng và doanh thu của cửa hàng"
+group = "Bán hàng"
+icon = "i-shopify"
+interval = 600
+key_page = "https://dev.shopify.com/dashboard"
+guide = "https://help.shopify.com/manual/apps/app-types/custom-apps"
+
+[[step]]
+text = "Chọn ứng dụng của cửa hàng trong Dev Dashboard."
+link = "https://dev.shopify.com/dashboard"
+
+[[step]]
+text = "Chỉ cấp read_orders rồi cài ứng dụng vào cửa hàng."
+
+[[step]]
+text = "Lấy access_token theo hướng dẫn cho ứng dụng nội bộ."
+link = "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant"
+
+[[step]]
+text = "Chép giá trị access_token, có thể hết hạn sau 24 giờ."
+
+[[field]]
+key = "shop"
+label = "Tên miền cửa hàng"
+placeholder = "northwind.myshopify.com"
+help = "Lấy tên miền .myshopify.com trong Settings → Domains."
+is_host = true
+
+[[field]]
+key = "key"
+label = "Khoá quản trị"
+placeholder = "shpat_…"
+help = "Dán Admin API access token, không dán Client secret."
+secret = true
+
+[[request]]
+name = "orders"
+url = "https://{field.shop}/admin/api/2026-10/orders.json?status=any&limit=250&created_at_min={now|days_ago:31|iso}&fields=id,name,created_at,total_price,current_total_price,currency,financial_status,cancelled_at"
+headers = { X-Shopify-Access-Token = "{field.key}" }
+
+[bar]
+pieces = [
+  { number = "{orders.orders|where:financial_status!=voided|by_day:created_at:total_price:1|sum|money:=orders.orders[0].currency}" },
+  { dim = "{orders.orders|where:financial_status!=voided|by_day:created_at::1|sum|number} đơn" },
+  { line = "orders.orders|where:financial_status!=voided|by_day:created_at:total_price:14", color = "accent" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-shopify"
+value = "{orders.orders|where:financial_status!=voided|by_day:created_at:total_price:1|sum|money:=orders.orders[0].currency}"
+unit = "hôm nay"
+note = "{orders.orders|where:financial_status!=voided|by_day:created_at::1|sum|number} đơn"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{orders.orders|where:financial_status!=voided|by_day:created_at:total_price:7|sum|money:=orders.orders[0].currency}", label = "7 ngày", note = "{orders.orders|where:financial_status!=voided|by_day:created_at::7|sum|number} đơn" },
+  { value = "{orders.orders|where:financial_status!=voided|by_day:created_at:total_price:30|sum|money:=orders.orders[0].currency}", label = "30 ngày", note = "{orders.orders|where:financial_status!=voided|by_day:created_at::30|sum|number} đơn" },
+]
+
+[[card]]
+kind = "chart"
+points = "orders.orders|where:financial_status!=voided|by_day:created_at:total_price:30"
+columns = true
+labels = ["{now|days_ago:29|date}", "{now|days_ago:15|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "30 ngày qua"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Doanh thu", value = "{orders.orders|where:financial_status!=voided|by_day:created_at:total_price:30|sum|money:=orders.orders[0].currency}" },
+  { title = "Sau hoàn trả", value = "{orders.orders|where:financial_status!=voided|by_day:created_at:current_total_price:30|sum|money:=orders.orders[0].currency}" },
+  { title = "Đơn đã huỷ", value = "{orders.orders|where:cancelled_at!=|count|number}" },
+]
+
+[[card]]
+kind = "heading"
+name = "Mới nhất"
+when = "{orders.orders|where:financial_status!=voided|count|map:0=,*=1}"
+
+[[card]]
+kind = "rows"
+repeat = "orders.orders|where:financial_status!=voided"
+limit = 4
+title = "Đơn {name}"
+subtitle = "{financial_status|map:paid=Đã trả tiền,pending=Chờ trả tiền,refunded=Đã hoàn,partially_refunded=Hoàn một phần,authorized=Đã giữ tiền} · {created_at|ago}"
+value = "{total_price|money:=orders.orders[0].currency}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Shopify", url = "https://admin.shopify.com", primary = true }]
+
+[[card]]
+kind = "note"
+text = "Shopify trả tối đa 250 đơn mỗi lần, cửa hàng nhiều đơn hơn thì số 30 ngày chỉ tính 250 đơn mới nhất."
+when = "{orders.orders[249].id}"

@@ -1,0 +1,68 @@
+name = "crates.io"
+description = "Lượt tải và các bản phát hành của một crate Rust"
+group = "Viết code"
+icon = "m-rust"
+interval = 3600
+
+[[step]]
+text = "Tìm gói Rust trên crates.io."
+link = "https://crates.io/search"
+
+[[step]]
+text = "Dán liên kết hoặc chép tên gói."
+
+[[field]]
+key = "package"
+label = "Tên gói Rust"
+placeholder = "serde"
+help = "Tên đứng sau /crates/ trong liên kết."
+default = "serde"
+
+[[request]]
+name = "crate"
+url = "https://crates.io/api/v1/crates/{field.package}"
+
+[bar]
+pieces = [
+  { number = "{crate.crate.recent_downloads|short}" },
+  { dim = "{field.package}" },
+]
+
+[[card]]
+kind = "big_number"
+value = "{crate.crate.recent_downloads|short}"
+unit = "90 ngày"
+note = "{crate.crate.name} · v{crate.crate.newest_version}"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{crate.crate.downloads|short}", label = "Tổng tải" },
+  { value = "v{crate.crate.newest_version}", label = "Bản mới" },
+  { value = "{crate.crate.updated_at|ago}", label = "Cập nhật" },
+]
+
+[[card]]
+kind = "heading"
+name = "Bản phát hành gần đây"
+
+[[card]]
+kind = "rows"
+repeat = "crate.versions"
+limit = 4
+title = "v{num}"
+subtitle = "{created_at|date}"
+value = "{downloads|short}"
+link = "https://crates.io/crates/{field.package}/{num}"
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở trên crates.io", url = "https://crates.io/crates/{field.package}", primary = true },
+  { name = "Chép cargo add", copy = "cargo add {field.package}" },
+]
+
+[[card]]
+kind = "note"
+text = "{crate.crate.description}"
+when = "{crate.crate.description}"

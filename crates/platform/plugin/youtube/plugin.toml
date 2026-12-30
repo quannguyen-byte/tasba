@@ -1,0 +1,89 @@
+name = "YouTube"
+description = "Người đăng ký và lượt xem của một kênh"
+group = "Trên mạng"
+icon = "i-youtube"
+interval = 3600
+key_page = "https://console.cloud.google.com/apis/credentials"
+guide = "https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+
+[[step]]
+text = "Bật YouTube Data API v3 cho dự án."
+link = "https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+
+[[step]]
+text = "Chọn Create credentials → API key."
+link = "https://console.cloud.google.com/apis/credentials"
+
+[[step]]
+text = "Trong API restrictions, chỉ cho phép YouTube Data API v3."
+
+[[step]]
+text = "Lưu rồi chép cả dòng API key."
+
+[[field]]
+key = "key"
+label = "Khoá YouTube"
+placeholder = "AIza…"
+help = "Lấy trong Google Cloud → Credentials."
+secret = true
+
+[[field]]
+key = "channel"
+label = "Tên kênh"
+placeholder = "@northwind"
+help = "Dán liên kết có @ hoặc tên sau youtube.com/."
+
+[[request]]
+name = "k"
+url = "https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&forHandle={field.channel}"
+headers = { X-Goog-Api-Key = "{field.key}" }
+
+[[request]]
+name = "v"
+url = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=5&playlistId={k.items[0].contentDetails.relatedPlaylists.uploads}"
+headers = { X-Goog-Api-Key = "{field.key}" }
+allow_error = true
+
+[bar]
+pieces = [
+  { number = "{k.items[0].statistics.subscriberCount|short}" },
+  { dim = "đăng ký" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-youtube"
+value = "{k.items[0].statistics.subscriberCount|number}"
+unit = "đăng ký"
+note = "{k.items[0].snippet.title}"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{k.items[0].statistics.viewCount|short}", label = "Lượt xem" },
+  { value = "{k.items[0].statistics.videoCount|number}", label = "Video" },
+]
+
+[[card]]
+kind = "heading"
+name = "Video mới"
+when = "{v.items[0].snippet.title}"
+
+[[card]]
+kind = "rows"
+repeat = "v.items"
+limit = 5
+title = "{snippet.title|truncate:46}"
+value = "{contentDetails.videoPublishedAt|ago}"
+link = "https://www.youtube.com/watch?v={contentDetails.videoId}"
+
+[[card]]
+kind = "note"
+text = "YouTube làm tròn số người đăng ký còn ba chữ số, nên thay đổi nhỏ không hiện ra."
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở YouTube Studio", url = "https://studio.youtube.com", primary = true },
+  { name = "Xem kênh", url = "https://www.youtube.com/{field.channel}" },
+]

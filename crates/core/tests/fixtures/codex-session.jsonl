@@ -1,0 +1,5 @@
+...truncated-first-line-without-brace"}
+{"timestamp":"2026-12-24T06:50:00.000Z","ordinal":10,"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":1000}},"rate_limits":{"limit_id":"codex","limit_name":null,"primary":{"used_percent":12,"window_minutes":300,"resets_at":1798100000},"secondary":{"used_percent":5,"window_minutes":10080,"resets_at":1798600000},"plan_type":"plus"}}}
+{"timestamp":"2026-12-24T07:02:00.000Z","ordinal":11,"type":"event_msg","payload":{"type":"agent_message","message":"done"}}
+{"timestamp":"2026-12-24T07:03:00.000Z","ordinal":12,"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":2000}},"rate_limits":{"limit_id":"codex","limit_name":null,"primary":{"used_percent":31,"window_minutes":300,"resets_at":1798107000},"secondary":{"used_percent":8,"window_minutes":10080,"resets_at":1798641600},"credits":{"has_credits":false,"unlimited":false,"balance":"0"},"plan_type":"plus"}}}
+{"timestamp":"2026-12-24T07:04:00.000Z","ordinal":13,"type":"event_msg","payload":{"type":"turn_complete"}}

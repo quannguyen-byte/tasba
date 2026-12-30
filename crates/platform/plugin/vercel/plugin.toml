@@ -1,0 +1,76 @@
+name = "Vercel"
+description = "Các lần deploy gần đây"
+group = "Viết code"
+icon = "i-vercel"
+interval = 120
+key_page = "https://vercel.com/account/settings/tokens"
+guide = "https://vercel.com/account/settings/tokens"
+
+[[step]]
+text = "Trong Tokens, đặt tên Tasba và chọn nhóm cần xem."
+link = "https://vercel.com/account/settings/tokens"
+
+[[step]]
+text = "Chọn hạn dùng ngắn rồi bấm Create."
+
+[[step]]
+text = "Chép cả dòng Token trước khi đóng cửa sổ."
+
+[[field]]
+key = "key"
+label = "Khoá Vercel"
+placeholder = "vcp_…"
+help = "Khoá trong Account → Tokens có thể sửa dự án."
+secret = true
+
+[[field]]
+key = "team"
+label = "Mã nhóm"
+placeholder = "team_…"
+help = "Lấy Team ID trong Settings → General, có thể bỏ trống."
+optional = true
+
+[[request]]
+name = "d"
+url = "https://api.vercel.com/v7/deployments?limit=12&teamId={field.team}"
+when = "{field.team}"
+headers = { Authorization = "Bearer {field.key}" }
+
+[[request]]
+name = "d"
+url = "https://api.vercel.com/v7/deployments?limit=12"
+when = "{field.team|map:=1,*=}"
+headers = { Authorization = "Bearer {field.key}" }
+
+[bar]
+pieces = [
+  { text = "{d.deployments[0].readyState|map:READY=Đã lên,ERROR=Lỗi,BUILDING=Đang build,INITIALIZING=Đang build,QUEUED=Đang chờ,CANCELED=Đã huỷ}", color = "{d.deployments[0].readyState|map:READY=good,ERROR=bad,BUILDING=warn,INITIALIZING=warn,QUEUED=warn,*=}" },
+  { dim = "{d.deployments[0].name|truncate:18}" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-vercel"
+value = "{d.deployments[0].readyState|map:READY=Đã lên,ERROR=Lỗi,BUILDING=Đang build,INITIALIZING=Đang build,QUEUED=Đang chờ,CANCELED=Đã huỷ}"
+note = "{d.deployments[0].name} · {d.deployments[0].createdAt|ago}"
+
+[[card]]
+kind = "heading"
+name = "Gần đây"
+
+[[card]]
+kind = "rows"
+repeat = "d.deployments"
+limit = 6
+title = "{name}"
+subtitle = "{meta.githubCommitMessage|or:Deploy tay|truncate:44}"
+value = "{readyState|map:READY=Đã lên,ERROR=Lỗi,BUILDING=Đang build,INITIALIZING=Đang build,QUEUED=Đang chờ,CANCELED=Đã huỷ}"
+color = "{readyState|map:READY=good,ERROR=bad,BUILDING=warn,INITIALIZING=warn,QUEUED=warn,*=muted}"
+link = "{inspectorUrl}"
+
+[[card]]
+kind = "buttons"
+items = [
+  { name = "Mở bản mới nhất", url = "https://{d.deployments[0].url}", primary = true },
+  { name = "Bảng Vercel", url = "https://vercel.com/dashboard" },
+]

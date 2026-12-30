@@ -1,0 +1,14 @@
+{"width":200.13,"height":193,"parts":[
+{"class":"mnu own","x":0,"y":0,"w":200.13,"h":193,"background":"rgb(38, 38, 42)","radius":"16px"},
+{"class":"button","x":6,"y":6,"w":188.13,"h":34,"text":"Chỉnh Pill và Notch","size":14,"weight":600,"color":"rgb(255, 255, 255)","radius":"10px"},
+{"class":"m f-options","x":16,"y":15,"w":16,"h":16,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"button","x":6,"y":40,"w":188.13,"h":34,"text":"Cài đặt Pilune","size":14,"weight":600,"color":"rgb(255, 255, 255)","radius":"10px"},
+{"class":"m f-settings","x":16,"y":49,"w":16,"h":16,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"button","x":6,"y":74,"w":188.13,"h":34,"text":"Hiện taskbar Windows","size":14,"weight":600,"color":"rgb(255, 255, 255)","radius":"10px"},
+{"class":"m f-desktop","x":16,"y":83,"w":16,"h":16,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"button","x":6,"y":108,"w":188.13,"h":34,"text":"Chạy cùng Windows","size":14,"weight":600,"color":"rgb(255, 255, 255)","radius":"10px"},
+{"class":"m f-checkmark","x":16,"y":117,"w":16,"h":16,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"hr","x":14,"y":147,"w":172.13,"h":1},
+{"class":"button","x":6,"y":153,"w":188.13,"h":34,"text":"Thoát Pilune","size":14,"weight":600,"color":"rgb(255, 255, 255)","radius":"10px"},
+{"class":"m f-power","x":16,"y":162,"w":16,"h":16,"color":"rgba(255, 255, 255, 0.7)"}
+]}

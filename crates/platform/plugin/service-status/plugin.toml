@@ -1,0 +1,62 @@
+name = "Dịch vụ còn sống không"
+description = "GitHub, Claude, OpenAI, Cloudflare, npm, Vercel, Supabase"
+group = "Viết code"
+icon = "k-shield-checkmark"
+interval = 180
+
+[[request]]
+name = "gh"
+url = "https://www.githubstatus.com/api/v2/status.json"
+allow_error = true
+
+[[request]]
+name = "claude"
+url = "https://status.claude.com/api/v2/status.json"
+allow_error = true
+
+[[request]]
+name = "openai"
+url = "https://status.openai.com/api/v2/status.json"
+allow_error = true
+
+[[request]]
+name = "cf"
+url = "https://www.cloudflarestatus.com/api/v2/status.json"
+allow_error = true
+
+[[request]]
+name = "npm"
+url = "https://status.npmjs.org/api/v2/status.json"
+allow_error = true
+
+[[request]]
+name = "vercel"
+url = "https://www.vercel-status.com/api/v2/status.json"
+allow_error = true
+
+[[request]]
+name = "supabase"
+url = "https://status.supabase.com/api/v2/status.json"
+allow_error = true
+
+[bar]
+pieces = [
+  { dim = "Dịch vụ" },
+  { dots = ["{gh.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", "{claude.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", "{openai.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", "{cf.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", "{npm.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", "{vercel.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", "{supabase.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}"] },
+]
+
+[[card]]
+kind = "rows"
+items = [
+  { icon = "m-github", title = "GitHub", value = "{gh.status.indicator|map:none=Tốt,minor=Trục trặc nhẹ,major=Trục trặc lớn,critical=Sập,maintenance=Bảo trì,*=Không rõ}", color = "{gh.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", link = "https://www.githubstatus.com" },
+  { icon = "i-claude", title = "Claude", value = "{claude.status.indicator|map:none=Tốt,minor=Trục trặc nhẹ,major=Trục trặc lớn,critical=Sập,maintenance=Bảo trì,*=Không rõ}", color = "{claude.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", link = "https://status.claude.com" },
+  { icon = "m-openai", title = "OpenAI", value = "{openai.status.indicator|map:none=Tốt,minor=Trục trặc nhẹ,major=Trục trặc lớn,critical=Sập,maintenance=Bảo trì,*=Không rõ}", color = "{openai.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", link = "https://status.openai.com" },
+  { icon = "i-cloudflare", title = "Cloudflare", value = "{cf.status.indicator|map:none=Tốt,minor=Trục trặc nhẹ,major=Trục trặc lớn,critical=Sập,maintenance=Bảo trì,*=Không rõ}", color = "{cf.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", link = "https://www.cloudflarestatus.com" },
+  { icon = "i-npm", title = "npm", value = "{npm.status.indicator|map:none=Tốt,minor=Trục trặc nhẹ,major=Trục trặc lớn,critical=Sập,maintenance=Bảo trì,*=Không rõ}", color = "{npm.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", link = "https://status.npmjs.org" },
+  { icon = "i-vercel", title = "Vercel", value = "{vercel.status.indicator|map:none=Tốt,minor=Trục trặc nhẹ,major=Trục trặc lớn,critical=Sập,maintenance=Bảo trì,*=Không rõ}", color = "{vercel.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", link = "https://www.vercel-status.com" },
+  { icon = "i-supabase", title = "Supabase", value = "{supabase.status.indicator|map:none=Tốt,minor=Trục trặc nhẹ,major=Trục trặc lớn,critical=Sập,maintenance=Bảo trì,*=Không rõ}", color = "{supabase.status.indicator|map:none=good,minor=warn,major=bad,critical=bad,maintenance=warn,*=muted}", link = "https://status.supabase.com" },
+]
+
+[[card]]
+kind = "note"
+text = "Lấy từ trang trạng thái chính thức của từng hãng."

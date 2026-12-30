@@ -1,0 +1,8 @@
+{"width":341,"height":34,"parts":[
+{"class":"pill","x":0,"y":0,"w":341,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":0.1,"y":0,"w":340.8,"h":34},
+{"class":"s","x":0.1,"y":0,"w":340.8,"h":34},
+{"class":"m f-error-circle","x":14.1,"y":9,"w":16,"h":16,"color":"rgb(255, 255, 255)"},
+{"class":"span","x":39.1,"y":7.94,"w":104.22,"h":18.13,"text":"File cấu hình sai","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"},
+{"class":"g","x":152.32,"y":7.94,"w":174.58,"h":18.13,"text":"dòng 12, đang dùng bản cũ","size":14.5,"weight":500,"color":"rgba(255, 255, 255, 0.7)"}
+]}

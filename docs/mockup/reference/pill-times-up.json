@@ -1,0 +1,8 @@
+{"width":168,"height":34,"parts":[
+{"class":"pill shrink","x":0,"y":0,"w":168,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":-0.2,"y":0,"w":168.41,"h":34},
+{"class":"s","x":-0.2,"y":0,"w":168.41,"h":34},
+{"class":"m f-timer","x":13.8,"y":9,"w":16,"h":16,"color":"rgb(255, 162, 46)"},
+{"class":"span","x":38.8,"y":7.94,"w":73.97,"h":18.13,"text":"Hết giờ hẹn","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"},
+{"class":"go","x":121.77,"y":5,"w":41.44,"h":24,"text":"Tắt","size":13,"weight":650,"color":"rgb(0, 0, 0)","background":"rgb(221, 159, 126)","radius":"12px"}
+]}

@@ -1,0 +1,87 @@
+name = "Polar"
+description = "Doanh thu, đơn hàng và doanh thu định kỳ"
+group = "Bán hàng"
+icon = "k-receipt"
+interval = 600
+key_page = "https://polar.sh/dashboard"
+guide = "https://polar.sh/docs/integrate/oat"
+
+[[step]]
+text = "Chọn tổ chức rồi mở Settings → Access Tokens."
+link = "https://polar.sh/dashboard"
+
+[[step]]
+text = "Chỉ chọn metrics:read và orders:read."
+
+[[step]]
+text = "Tạo khoá rồi chép dòng Organization access token."
+
+[[field]]
+key = "key"
+label = "Khoá tổ chức"
+placeholder = "polar_oat_…"
+help = "Chép khoá mới trong Access Tokens."
+secret = true
+
+[[field]]
+key = "timezone"
+label = "Múi giờ báo cáo"
+placeholder = "Asia/Ho_Chi_Minh"
+help = "Dùng tên vùng và thành phố, ví dụ Asia/Tokyo."
+default = "Asia/Ho_Chi_Minh"
+
+[[request]]
+name = "stats"
+url = "https://api.polar.sh/v1/metrics/?start_date={now|days_ago:29|iso:date}&end_date={now|iso:date}&interval=day&timezone={field.timezone}"
+headers = { Authorization = "Bearer {field.key}" }
+
+[[request]]
+name = "orders"
+url = "https://api.polar.sh/v1/orders/?limit=4&sorting=-created_at"
+headers = { Authorization = "Bearer {field.key}" }
+allow_error = true
+
+[bar]
+pieces = [
+  { number = "{stats.periods[-1].revenue|cents:USD}" },
+  { dim = "{stats.periods[-1].orders|number} đơn" },
+  { line = "stats.periods[-14:].revenue", color = "accent" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "k-receipt"
+value = "{stats.periods[-1].revenue|cents:USD}"
+unit = "hôm nay"
+note = "{stats.periods[-1].orders|number} đơn"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{stats.periods[-7:].revenue|sum|cents:USD}", label = "7 ngày", note = "{stats.periods[-7:].orders|sum|number} đơn" },
+  { value = "{stats.periods.revenue|sum|cents:USD}", label = "30 ngày", note = "{stats.periods.orders|sum|number} đơn" },
+  { value = "{stats.periods[-1].monthly_recurring_revenue|cents:USD}", label = "Mỗi tháng", note = "{stats.periods[-1].active_subscriptions|number} thuê bao" },
+]
+
+[[card]]
+kind = "chart"
+points = "stats.periods.revenue"
+columns = true
+labels = ["{now|days_ago:29|date}", "{now|days_ago:15|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "Mới nhất"
+when = "{orders.items[0].id}"
+
+[[card]]
+kind = "rows"
+repeat = "orders.items"
+limit = 4
+title = "{product.name|or:Đơn hàng|truncate:40}"
+subtitle = "{customer.name|or:Khách} · {created_at|ago}"
+value = "{total_amount|cents:=item.currency}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Polar", url = "https://polar.sh/dashboard", primary = true }]

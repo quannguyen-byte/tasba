@@ -1,0 +1,26 @@
+[package]
+name = "snow-stitch-images"
+version = "0.1.0"
+edition = "2024"
+license.workspace = true
+publish.workspace = true
+description = "Stateful scrolling screenshot stitching, vendored from Snow Shot 1.9.9"
+
+# Copied from https://github.com/mg-chao/snow-shot (snow-crates/crates/snow-stitch-images, GPL-3.0-or-later).
+# Its own tests need image codecs that Pilune does not ship; Pilune tests it through pilune-platform.
+[lib]
+test = false
+doctest = false
+
+[features]
+perf-instrumentation = []
+full-image-io = []
+
+[dependencies]
+snow-memory = { path = "../snow-memory" }
+rayon = "1.11"
+thiserror = "2"
+
+# Vendored code keeps its own style.
+[lints.clippy]
+all = { level = "allow", priority = -1 }

@@ -1,0 +1,20 @@
+{"width":480,"height":192,"parts":[
+{"class":"sf pop","x":0,"y":0,"w":480,"h":192,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 190px)","radius":"22px"},
+{"class":"xt","x":0,"y":0,"w":480,"h":192},
+{"class":"xc","x":6,"y":5,"w":234,"h":181},
+{"class":"xd","x":13,"y":10,"w":220,"h":28},
+{"class":"c i-app-vscode","x":16,"y":16,"w":16,"h":16},
+{"class":"el","x":40,"y":15.88,"w":157,"h":16.25,"text":"login.tsx, du-an-web","size":13,"weight":600,"color":"rgb(255, 255, 255)"},
+{"class":"x","x":205,"y":10,"w":28,"h":28},
+{"class":"m f-dismiss","x":213,"y":18,"w":12,"h":12,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"xh","x":13,"y":43,"w":220,"h":136,"background":"rgb(17, 17, 17)","radius":"12px"},
+{"class":"c i-app-vscode","x":94,"y":82,"w":58,"h":58},
+{"class":"xc","x":240,"y":5,"w":234,"h":181},
+{"class":"xd","x":247,"y":10,"w":220,"h":28},
+{"class":"c i-app-vscode","x":250,"y":16,"w":16,"h":16},
+{"class":"el","x":274,"y":15.88,"w":157,"h":16.25,"text":"session.ts, api-server","size":13,"weight":600,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"x","x":439,"y":10,"w":28,"h":28},
+{"class":"m f-dismiss","x":447,"y":18,"w":12,"h":12,"color":"rgba(255, 255, 255, 0.7)"},
+{"class":"xh","x":247,"y":43,"w":220,"h":136,"background":"rgb(17, 17, 17)","radius":"12px"},
+{"class":"c i-app-vscode","x":328,"y":82,"w":58,"h":58}
+]}

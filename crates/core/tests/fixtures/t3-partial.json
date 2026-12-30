@@ -1,0 +1,24 @@
+{
+  "readAt": "2026-12-24T07:05:00.000Z",
+  "cached": true,
+  "accounts": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001:claudeAgent",
+      "driver": "claudeAgent",
+      "email": "secret@example.test",
+      "plan": "Claude Pro",
+      "limits": {
+        "checkedAt": "2026-12-24T07:00:00.000Z",
+        "windows": [
+          {
+            "id": "five_hour",
+            "kind": "session",
+            "label": "Session",
+            "usedPercent": 50,
+            "windowDurationMins": 300
+          }
+        ]
+      }
+    }
+  ]
+}

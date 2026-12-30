@@ -1,0 +1,9 @@
+{"width":226,"height":34,"parts":[
+{"class":"pill","x":0,"y":0,"w":226,"h":34,"gradient":"linear-gradient(rgb(45, 28, 18), rgb(0, 0, 0) 210px)","radius":"17px"},
+{"class":"v","x":0,"y":0,"w":226,"h":34},
+{"class":"s","x":0,"y":0,"w":226,"h":34},
+{"class":"m f-speaker-2","x":14,"y":9,"w":16,"h":16,"color":"rgb(255, 255, 255)"},
+{"class":"track","x":39,"y":14,"w":140,"h":6,"background":"rgba(255, 255, 255, 0.12)","radius":"3px"},
+{"class":"i","x":39,"y":14,"w":70,"h":6,"background":"rgb(255, 255, 255)","radius":"3px"},
+{"class":"num","x":188,"y":7.94,"w":24,"h":18.13,"text":"50","size":14.5,"weight":600,"color":"rgb(255, 255, 255)"}
+]}

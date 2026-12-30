@@ -1,0 +1,121 @@
+name = "Plausible"
+description = "Người vào trang web trong 7 ngày"
+group = "Trên mạng"
+icon = "i-plausible"
+interval = 900
+key_page = "https://plausible.io/settings/api-keys"
+guide = "https://plausible.io/docs/stats-api"
+
+[[step]]
+text = "Chọn nhóm có trang web rồi tạo Stats API key."
+link = "https://plausible.io/settings/api-keys"
+
+[[step]]
+text = "Chép cả dòng khoá chỉ đọc số liệu."
+
+[[field]]
+key = "key"
+label = "Khoá thống kê"
+placeholder = "aB12cD34…"
+help = "Chọn Stats API trong Settings → API keys."
+secret = true
+
+[[field]]
+key = "site"
+label = "Tên miền trang web"
+placeholder = "example.com"
+help = "Chép đúng tên trang trong bảng Plausible."
+
+[[field]]
+key = "host"
+label = "Máy chủ nhận khoá"
+placeholder = "plausible.io"
+help = "Chỉ đổi nếu bạn tự chạy Plausible."
+default = "plausible.io"
+is_host = true
+
+[[request]]
+name = "totals"
+url = "https://{field.host}/api/v2/query"
+method = "POST"
+headers = { Authorization = "Bearer {field.key}", Content-Type = "application/json" }
+body = '{"site_id":"{field.site}","metrics":["visitors","pageviews","bounce_rate","visit_duration"],"date_range":"7d"}'
+
+[[request]]
+name = "days"
+url = "https://{field.host}/api/v2/query"
+method = "POST"
+headers = { Authorization = "Bearer {field.key}", Content-Type = "application/json" }
+body = '{"site_id":"{field.site}","metrics":["visitors"],"date_range":"7d","dimensions":["time:day"]}'
+
+[[request]]
+name = "sources"
+url = "https://{field.host}/api/v2/query"
+method = "POST"
+headers = { Authorization = "Bearer {field.key}", Content-Type = "application/json" }
+body = '{"site_id":"{field.site}","metrics":["visitors"],"date_range":"7d","dimensions":["visit:source"],"pagination":{"limit":5}}'
+allow_error = true
+
+[[request]]
+name = "pages"
+url = "https://{field.host}/api/v2/query"
+method = "POST"
+headers = { Authorization = "Bearer {field.key}", Content-Type = "application/json" }
+body = '{"site_id":"{field.site}","metrics":["visitors"],"date_range":"7d","dimensions":["event:page"],"pagination":{"limit":5}}'
+allow_error = true
+
+[bar]
+pieces = [
+  { number = "{totals.results[0].metrics[0]|short}" },
+  { dim = "người" },
+  { columns = "days.results.metrics|flatten" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-plausible"
+value = "{totals.results[0].metrics[0]|number}"
+unit = "người vào"
+note = "{field.site} · 7 ngày qua"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{totals.results[0].metrics[1]|short}", label = "Lượt xem" },
+  { value = "{totals.results[0].metrics[2]|number}%", label = "Thoát ngay" },
+  { value = "{totals.results[0].metrics[3]|duration}", label = "Ở lại" },
+]
+
+[[card]]
+kind = "chart"
+points = "days.results.metrics|flatten"
+columns = true
+labels = ["{days.results[0].dimensions[0]|date}", "{days.results[-1].dimensions[0]|date}"]
+
+[[card]]
+kind = "heading"
+name = "Đến từ đâu"
+when = "{sources.results[0].metrics[0]}"
+
+[[card]]
+kind = "rows"
+repeat = "sources.results"
+title = "{dimensions[0]|map:Direct / None=Vào thẳng}"
+value = "{metrics[0]|number}"
+progress_below = "{metrics[0]|of_max:sources.results.metrics}"
+
+[[card]]
+kind = "heading"
+name = "Đọc trang nào"
+when = "{pages.results[0].metrics[0]}"
+
+[[card]]
+kind = "rows"
+repeat = "pages.results"
+title = "{dimensions[0]|truncate:40}"
+value = "{metrics[0]|number}"
+progress_below = "{metrics[0]|of_max:pages.results.metrics}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Plausible", url = "https://{field.host}/{field.site}", primary = true }]

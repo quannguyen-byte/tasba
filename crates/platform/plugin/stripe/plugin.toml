@@ -1,0 +1,90 @@
+name = "Stripe"
+description = "Doanh thu hôm nay, 7 ngày và 30 ngày"
+group = "Bán hàng"
+icon = "i-stripe"
+interval = 600
+key_page = "https://dashboard.stripe.com/apikeys"
+guide = "https://dashboard.stripe.com/apikeys"
+
+[[step]]
+text = "Chọn Create restricted key và đặt tên Tasba."
+link = "https://dashboard.stripe.com/apikeys"
+
+[[step]]
+text = "Chọn Read cho Balance, các quyền khác để None."
+
+[[step]]
+text = "Chép dòng Restricted key bắt đầu bằng rk_live_."
+
+[[field]]
+key = "key"
+label = "Khoá chỉ đọc"
+placeholder = "rk_live_…"
+help = "Lấy trong Restricted keys ở chế độ Live."
+secret = true
+
+[[request]]
+name = "charges"
+url = "https://api.stripe.com/v1/balance_transactions?limit=100&created%5Bgte%5D={now|days_ago:31}"
+headers = { Authorization = "Bearer {field.key}" }
+items = "data"
+has_more = "{page.has_more}"
+next = "&starting_after={page.data[-1].id}"
+
+[bar]
+pieces = [
+  { number = "{charges.data|where:type=charge/payment|by_day:created:amount:1|sum|cents:=charges.data[0].currency}" },
+  { dim = "{charges.data|where:type=charge/payment|by_day:created::1|sum|number} đơn" },
+  { line = "charges.data|where:type=charge/payment|by_day:created:amount:14", color = "accent" },
+]
+
+[[card]]
+kind = "big_number"
+icon = "i-stripe"
+value = "{charges.data|where:type=charge/payment|by_day:created:amount:1|sum|cents:=charges.data[0].currency}"
+unit = "hôm nay"
+note = "{charges.data|where:type=charge/payment|by_day:created::1|sum|number} đơn"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{charges.data|where:type=charge/payment|by_day:created:amount:7|sum|cents:=charges.data[0].currency}", label = "7 ngày", note = "{charges.data|where:type=charge/payment|by_day:created::7|sum|number} đơn" },
+  { value = "{charges.data|where:type=charge/payment|by_day:created:amount:30|sum|cents:=charges.data[0].currency}", label = "30 ngày", note = "{charges.data|where:type=charge/payment|by_day:created::30|sum|number} đơn" },
+  { value = "{charges.data|where:type=payout|by_day:created:amount:30|sum|multiply:-1|cents:=charges.data[0].currency}", label = "Về ngân hàng", note = "30 ngày" },
+]
+
+[[card]]
+kind = "chart"
+points = "charges.data|where:type=charge/payment|by_day:created:amount:30"
+columns = true
+labels = ["{now|days_ago:29|date}", "{now|days_ago:15|date}", "Hôm nay"]
+
+[[card]]
+kind = "heading"
+name = "30 ngày qua"
+
+[[card]]
+kind = "rows"
+items = [
+  { title = "Doanh thu", value = "{charges.data|where:type=charge/payment|by_day:created:amount:30|sum|cents:=charges.data[0].currency}" },
+  { title = "Hoàn tiền", value = "{charges.data|where:type=refund/payment_refund|by_day:created:amount:30|sum|cents:=charges.data[0].currency}" },
+  { title = "Phí Stripe", value = "{charges.data|by_day:created:fee:30|sum|multiply:-1|cents:=charges.data[0].currency}" },
+  { title = "Còn lại", value = "{charges.data|where:type!=payout|by_day:created:net:30|sum|cents:=charges.data[0].currency}" },
+]
+
+[[card]]
+kind = "heading"
+name = "Mới nhất"
+when = "{charges.data|where:type=charge/payment|count|map:0=,*=1}"
+
+[[card]]
+kind = "rows"
+repeat = "charges.data|where:type=charge/payment"
+limit = 4
+title = "{amount|cents:=item.currency}"
+subtitle = "{description|or:Thanh toán|truncate:40}"
+value = "{created|ago}"
+
+[[card]]
+kind = "buttons"
+items = [{ name = "Mở Stripe", url = "https://dashboard.stripe.com", primary = true }]

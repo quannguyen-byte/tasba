@@ -54,6 +54,7 @@ use pilune_platform::worker::{self, PollHandle, Worker};
 use pilune_platform::update::Updater;
 use pilune_platform::{autostart, clean, desktop, icons, idle, secrets, system};
 use pilune_ui::node::{Key, Kick};
+use pilune_ui::spring::{Spring, TrackedSpring};
 use pilune_ui::win::FileDrop;
 use pilune_ui::{Frame, Input, RectF, Ui, Win};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
@@ -900,6 +901,22 @@ fn first_run(files: &Files, config: &mut Config, write: bool) {
         }
         config.start.pinned = Some(pins);
     }
+}
+
+/// Lò xo của pill cho cửa sổ YouTube, theo kiểu và tốc độ chuyển động đang chọn.
+fn youtube_feel() -> pilune_platform::youtube::Feel {
+    let curve = |spring: Spring| {
+        let mut path = TrackedSpring::settled(0.0);
+        path.retarget(spring, 1.0, Instant::now());
+        let at = move |t: f32| path.current(path.started + Duration::from_secs_f32(t)).0;
+        // Dừng ở lúc cuối cùng còn thấy được là đang chạy.
+        let secs = (0..=spring.max_settle_ms() / 8)
+            .map(|i| i as f32 * 0.008)
+            .rfind(|&t| (at(t) - 1.0).abs() > 0.004)
+            .unwrap_or(0.0);
+        pilune_platform::youtube::Curve { at: Box::new(at), secs }
+    };
+    pilune_platform::youtube::Feel { open: curve(Spring::Open), close: curve(Spring::Close) }
 }
 
 fn keys_want(config: &Config, hidden: bool) -> Want {
@@ -3654,7 +3671,11 @@ impl Shell {
             }
             Effect::YouTube => {
                 let profile = self.files.local().join("youtube");
-                self.aside("youtube", move || pilune_platform::youtube::toggle(&profile));
+                let mut at = POINT::default();
+                // SAFETY: Chỉ đọc chỗ con trỏ lúc bấm.
+                let _ = unsafe { GetCursorPos(&mut at) };
+                let feel = (!self.app.reduced_motion).then(youtube_feel);
+                self.aside("youtube", move || pilune_platform::youtube::toggle(&profile, (at.x, at.y), feel.as_ref()));
             }
             Effect::OpenConfig => self.perform(Effect::OpenFile(self.files.config_path().to_string_lossy().into())),
             Effect::OpenLicenses => {

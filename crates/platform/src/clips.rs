@@ -1664,6 +1664,8 @@ mod tests {
     use windows::Win32::System::StationsAndDesktops::{CreateDesktopW, CreateWindowStationW, SetProcessWindowStation, SetThreadDesktop};
 
     static SEQ: AtomicU64 = AtomicU64::new(0);
+    /// Trạm không tên được Windows đặt tên theo phiên đăng nhập, nên hai tiến trình con chạy cùng lúc sẽ chung một clipboard.
+    static STATION: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
     struct TempDir(PathBuf);
     impl TempDir {
@@ -1687,6 +1689,7 @@ mod tests {
         const CHILD: &str = "PILUNE_TEST_CLIPBOARD";
         if std::env::var_os(CHILD).is_none() {
             let name = "clips::tests::a_written_clip_can_be_pasted_until_someone_else_copies";
+            let _turn = STATION.lock().unwrap_or_else(|e| e.into_inner());
             let out = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", name, "--test-threads=1", "--nocapture"])
                 .env(CHILD, "1")
@@ -2084,6 +2087,7 @@ mod tests {
         const CHILD: &str = "PILUNE_TEST_CLIPBOARD_KEEP";
         if std::env::var_os(CHILD).is_none() {
             let name = "clips::tests::failed_clipboard_write_preserves_existing_clipboard";
+            let _turn = STATION.lock().unwrap_or_else(|e| e.into_inner());
             let out = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", name, "--test-threads=1", "--nocapture"])
                 .env(CHILD, "1")

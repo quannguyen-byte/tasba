@@ -502,8 +502,9 @@ impl Store {
         had
     }
 
+    /// Mục vừa chép đứng đầu, các mục đã ghim nằm dưới.
     fn clips(&self) -> Vec<Clip> {
-        self.pinned.iter().chain(self.recent.iter()).map(|e| e.clip.clone()).collect()
+        self.recent.iter().chain(self.pinned.iter()).map(|e| e.clip.clone()).collect()
     }
 
     fn body(&self, id: u32) -> Option<ClipBody> {
@@ -1674,7 +1675,7 @@ mod tests {
         assert!(!store.clips()[0].pinned);
         store.toggle_pin(id).unwrap();
         store.push(Payload::Text("b".into()), None, 2);
-        let other = store.clips()[1].id;
+        let other = store.clips()[0].id;
         store.remove(other);
         for cmd in [Cmd::Pin(id), Cmd::Drop(id)] {
             assert!(store.edit_pin(cmd, fail).is_err());
@@ -1706,10 +1707,10 @@ mod tests {
 
         let a = id(&store, "a");
         assert_eq!(store.edit_pin(Cmd::Move { id: a, to: 1 }, |s| save_pins(&path, s, true, &mut disk)), Ok(true));
-        assert_eq!(lines(&store), ["b", "a", "c", "chưa ghim"]);
+        assert_eq!(lines(&store), ["chưa ghim", "b", "a", "c"]);
         // Vị trí quá cuối thì dừng ở cuối nhóm ghim, không lẫn vào mục chưa ghim.
         assert_eq!(store.edit_pin(Cmd::Move { id: a, to: 99 }, |s| save_pins(&path, s, true, &mut disk)), Ok(true));
-        assert_eq!(lines(&store), ["b", "c", "a", "chưa ghim"]);
+        assert_eq!(lines(&store), ["chưa ghim", "b", "c", "a"]);
         let mut reopened = Store::default();
         assert!(matches!(load_pins(&path, &mut reopened), PinLoad::Ready { loaded: 3, .. }));
         assert_eq!(lines(&reopened), ["b", "c", "a"]);
@@ -1721,7 +1722,7 @@ mod tests {
             assert_eq!(store.edit_pin(Cmd::Move { id, to }, never), Ok(false));
         }
         assert!(store.edit_pin(Cmd::Move { id: a, to: 0 }, |_| Err(std::io::Error::other("lỗi"))).is_err());
-        assert_eq!(lines(&store), ["b", "c", "a", "chưa ghim"]);
+        assert_eq!(lines(&store), ["chưa ghim", "b", "c", "a"]);
     }
 
     #[test]
@@ -1809,8 +1810,8 @@ mod tests {
         assert!(store.push(Payload::Text("Đoạn tiếng Việt có dấu".into()), None, 65));
         assert!(!store.promote(id_json, 70));
         let after = store.clips();
-        assert_eq!((after[0].id, after[1].id), (id_vi, id_json));
-        assert_eq!(after[2].line, "Mục mới sau cùng");
+        assert_eq!((after[4].id, after[5].id), (id_vi, id_json));
+        assert_eq!(after[0].line, "Mục mới sau cùng");
 
         // Lưu ra đĩa bằng DPAPI: file không chứa chữ trơn, mở lại chỉ giữ đúng 2 mục đã ghim.
         let mut disk_snap = None;

@@ -172,11 +172,11 @@ impl Coding {
         self.clips.iter().filter(|c| c.pinned).map(|c| c.id).collect()
     }
 
-    /// Xếp các mục ghim theo `order`, mục không có trong đó đứng sau. Mục chưa ghim giữ nguyên thứ tự.
+    /// Mục ghim nằm dưới mục chưa ghim, xếp theo `order`, mục không có trong đó đứng sau. Mục chưa ghim giữ nguyên thứ tự.
     fn order_pins(&mut self, order: &[u32]) {
         self.clips.sort_by_key(|c| {
             let at = order.iter().position(|&id| id == c.id).unwrap_or(order.len());
-            (!c.pinned, if c.pinned { at } else { 0 })
+            (c.pinned, if c.pinned { at } else { 0 })
         });
     }
 
@@ -189,7 +189,7 @@ impl Coding {
     pub(crate) fn sync_clip_selection(&mut self) {
         let shown = clip_kind::shown(&self.clips, self.clip_ui.filter, &self.clip_ui.query);
         if self.clip_ui.selected.is_none_or(|id| !shown.iter().any(|c| c.id == id)) {
-            // Mục ghim nằm trên cùng, nhưng mở ra rồi Enter thì phải dán thứ vừa chép.
+            // Mở ra rồi Enter thì dán thứ vừa chép; chỉ đứng ở mục ghim khi không còn gì khác.
             let first = shown.iter().find(|c| !c.pinned).or(shown.first()).map(|c| c.id);
             self.clip_ui.selected = first;
             self.clip_ui.scroll_turn = self.clip_ui.scroll_turn.wrapping_add(1);
@@ -967,10 +967,10 @@ mod tests {
 
     fn sample_clips() -> Vec<Clip> {
         vec![
-            Clip { id: 10, kind: ClipKind::Json, line: r#"{"a":1}"#.into(), thumb: None, at: 100, pinned: true },
             Clip { id: 11, kind: ClipKind::Link, line: "github.com/pilune".into(), thumb: None, at: 90, pinned: false },
             Clip { id: 12, kind: ClipKind::Image(800, 600), line: "Ảnh 800 × 600".into(), thumb: None, at: 80, pinned: false },
             Clip { id: 13, kind: ClipKind::Text, line: "Cảm ơn bạn".into(), thumb: None, at: 70, pinned: false },
+            Clip { id: 10, kind: ClipKind::Json, line: r#"{"a":1}"#.into(), thumb: None, at: 100, pinned: true },
         ]
     }
 
@@ -980,14 +980,17 @@ mod tests {
         app.on(0, Msg::Event(Event::Clips(sample_clips())));
         app.on(10, Msg::Do(0, Action::Open(Place::Panel(Page::Clips))));
         assert_eq!(app.direct, None, "mở bằng chuột thì bấm vào mục chỉ chép");
-        // Mở ra đứng sẵn ở mục vừa chép, không phải mục ghim nằm trên cùng.
+        // Mở ra đứng sẵn ở mục vừa chép, mục ghim nằm dưới cùng.
         assert_eq!(app.coding.clip_ui.selected, Some(11));
 
         // Mũi tên xuống/lên đi qua danh sách.
         app.on(20, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Down))));
         assert_eq!(app.coding.clip_ui.selected, Some(12));
         app.on(25, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Up))));
-        app.on(30, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Up))));
+        assert_eq!(app.coding.clip_ui.selected, Some(11));
+        for _ in 0..3 {
+            app.on(30, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Down))));
+        }
         assert_eq!(app.coding.clip_ui.selected, Some(10));
 
         // Enter dán vào cửa sổ trước đó và đóng bảng; Shift+Enter dán chữ trơn.
@@ -1008,7 +1011,7 @@ mod tests {
         let fx = app.on(80, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Digit(1)))));
         assert!(!fx.iter().any(|e| matches!(e, Effect::ClipPaste { .. })));
         app.on(85, Msg::Do(0, Action::Clip(ClipDo::ClearQuery)));
-        let fx = app.on(90, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Digit(2)))));
+        let fx = app.on(90, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Digit(1)))));
         assert!(fx.contains(&Effect::ClipPaste { id: 11, plain: false }));
 
         // Ctrl+P ghim mục chữ, từ chối ảnh.
@@ -1041,7 +1044,7 @@ mod tests {
     fn pins_app() -> App {
         let clip = |id, pinned| Clip { id, kind: ClipKind::Text, line: format!("mục {id}"), thumb: None, at: 0, pinned };
         let mut app = app();
-        app.on(0, Msg::Event(Event::Clips(vec![clip(1, true), clip(2, true), clip(3, true), clip(8, false), clip(9, false)])));
+        app.on(0, Msg::Event(Event::Clips(vec![clip(8, false), clip(9, false), clip(1, true), clip(2, true), clip(3, true)])));
         app.on(10, Msg::Do(0, Action::Open(Place::Panel(Page::Clips))));
         app
     }
@@ -1060,29 +1063,29 @@ mod tests {
         let step = |app: &mut App, id, step| moves(&app.on(20, Msg::Do(0, Action::Clip(ClipDo::PinSort(id, step)))));
         step(&mut app, 1, Sorted::Start);
         assert_eq!(step(&mut app, 1, Sorted::Near(3, true)), []);
-        assert_eq!(order(&app), [2, 3, 1, 8, 9]);
+        assert_eq!(order(&app), [8, 9, 2, 3, 1]);
         // Kéo ra khỏi nhóm ghim, hoặc tới mục chưa ghim, thì giữ chỗ gần nhất trong nhóm.
         step(&mut app, 1, Sorted::Away);
         step(&mut app, 1, Sorted::Near(9, true));
-        assert_eq!(order(&app), [2, 3, 1, 8, 9]);
+        assert_eq!(order(&app), [8, 9, 2, 3, 1]);
         // Chép thêm giữa lúc kéo: kho gửi thứ tự cũ nhưng mục đang kéo không nhảy về.
         let mut fresh = app.coding.clips.clone();
         fresh.sort_by_key(|c| c.id);
         fresh.insert(3, Clip { id: 10, ..fresh[3].clone() });
         app.on(25, Msg::Event(Event::Clips(fresh)));
-        assert_eq!(order(&app), [2, 3, 1, 10, 8, 9]);
+        assert_eq!(order(&app), [10, 8, 9, 2, 3, 1]);
         assert_eq!(step(&mut app, 1, Sorted::Drop), [(1, 2)]);
 
         // Huỷ, hoặc đóng bảng khi đang kéo, thì trả về thứ tự cũ.
         step(&mut app, 1, Sorted::Start);
         step(&mut app, 1, Sorted::Near(2, false));
-        assert_eq!(order(&app)[..3], [1, 2, 3]);
+        assert_eq!(order(&app)[3..], [1, 2, 3]);
         assert_eq!(step(&mut app, 1, Sorted::Cancel), []);
-        assert_eq!(order(&app)[..3], [2, 3, 1]);
+        assert_eq!(order(&app)[3..], [2, 3, 1]);
         step(&mut app, 1, Sorted::Start);
         step(&mut app, 1, Sorted::Near(2, false));
         app.on(30, Msg::Do(0, Action::Dismiss));
-        assert_eq!(order(&app)[..3], [2, 3, 1]);
+        assert_eq!(order(&app)[3..], [2, 3, 1]);
         assert_eq!(step(&mut app, 1, Sorted::Drop), []);
 
         // Thả lại đúng chỗ cũ thì không ghi. Mục chưa ghim và mã lạ không kéo được.
@@ -1094,7 +1097,7 @@ mod tests {
             }
             assert_eq!(step(&mut app, id, Sorted::Drop), []);
         }
-        assert_eq!(order(&app), [2, 3, 1, 10, 8, 9]);
+        assert_eq!(order(&app), [10, 8, 9, 2, 3, 1]);
     }
 
     #[test]
@@ -1104,12 +1107,14 @@ mod tests {
         // Đang chọn mục chưa ghim thì không có gì để chuyển.
         assert_eq!(app.coding.clip_ui.selected, Some(8));
         assert_eq!(nav(&mut app, Nav::MoveUp), []);
-        nav(&mut app, Nav::Up);
+        for _ in 0..4 {
+            nav(&mut app, Nav::Down);
+        }
         assert_eq!(nav(&mut app, Nav::MoveDown), [], "mục ghim cuối không đi xuống được nữa");
         assert_eq!(nav(&mut app, Nav::MoveUp), [(3, 1)]);
         assert_eq!(nav(&mut app, Nav::MoveUp), [(3, 0)]);
         assert_eq!(nav(&mut app, Nav::MoveUp), []);
-        assert_eq!((order(&app), app.coding.clip_ui.selected), (vec![3, 1, 2, 8, 9], Some(3)));
+        assert_eq!((order(&app), app.coding.clip_ui.selected), (vec![8, 9, 3, 1, 2], Some(3)));
 
         // Đang tìm hoặc lọc theo loại thì danh sách không đủ, nên không sắp xếp.
         for (partial, back) in [
@@ -1122,7 +1127,7 @@ mod tests {
             for step in [Sorted::Start, Sorted::Near(2, true), Sorted::Drop] {
                 assert_eq!(moves(&app.on(31, Msg::Do(0, Action::Clip(ClipDo::PinSort(3, step))))), []);
             }
-            assert_eq!(order(&app), [3, 1, 2, 8, 9]);
+            assert_eq!(order(&app), [8, 9, 3, 1, 2]);
             app.on(32, Msg::Do(0, Action::Clip(back)));
         }
         app.on(33, Msg::Do(0, Action::Clip(ClipDo::Filter(Filter::Pinned))));
@@ -1134,7 +1139,9 @@ mod tests {
         let mut app = app();
         app.on(0, Msg::Event(Event::Clips(sample_clips())));
         app.on(10, Msg::Do(0, Action::Open(Place::Panel(Page::Clips))));
-        app.on(15, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Up)))); // id 10 (JSON)
+        for _ in 0..3 {
+            app.on(15, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Down)))); // id 10 (JSON)
+        }
 
         // Dấu cách mở xem trước, gửi ClipRead.
         let fx = app.on(20, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Space))));

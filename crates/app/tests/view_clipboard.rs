@@ -72,8 +72,6 @@ fn rich_clips_app(ink: &Ink) -> App {
         pinned,
     };
     let clips = vec![
-        clip(10, ClipKind::Json, r#"{"ten":"Tasba","cong":[5173,8000],"bat":true}"#, None, 2, true),
-        clip(9, ClipKind::Link, "github.com/tokio-rs/tokio/pull/7012", None, 4, true),
         clip(8, ClipKind::Color(Color::rgb(0xdd9f7e)), "#dd9f7e", None, 7, false),
         clip(7, ClipKind::Color(Color::rgb(0x22c55e)), "hsl(142, 71%, 45%)", None, 9, false),
         clip(6, ClipKind::Code, "fn main() { println!(\"Xin chào Tasba\"); }", None, 12, false),
@@ -82,7 +80,10 @@ fn rich_clips_app(ink: &Ink) -> App {
         clip(3, ClipKind::Text, "Cảm ơn bạn, mình đã nhận được bản sửa và sẽ xem trong hôm nay", None, 32, false),
         clip(2, ClipKind::Files(3), "login.tsx và 2 file khác", None, 60, false),
         clip(1, ClipKind::Image(1926, 1080), "Ảnh 1926 × 1080", Some(sample_pic(ink, "bierstadt-small")), 62, false),
+        clip(12, ClipKind::Command, "npm run dev", None, 64, false),
         clip(11, ClipKind::Text, "Họp nhóm lúc 9 giờ sáng thứ Hai", None, 65, false),
+        clip(10, ClipKind::Json, r#"{"ten":"Tasba","cong":[5173,8000],"bat":true}"#, None, 2, true),
+        clip(9, ClipKind::Link, "github.com/tokio-rs/tokio/pull/7012", None, 4, true),
     ];
     app.on(0, Msg::Event(Event::Clips(clips)));
     app.on(10, Msg::Do(0, Action::Open(Place::Panel(Page::Clips))));

@@ -2684,6 +2684,9 @@ impl Shell {
                         let log = self.files.logger();
                         let auto=self.app.config.screenshot.auto_name;
                         let png = clip.png;
+                        if let Some(clips) = &self.src.clips {
+                            clips.png_adder()(png.clone());
+                        }
                         worker::aside(move || match pilune_platform::snap::save_history(&hist_dir, &png) {
                             Ok(path) => {
                                 let mut current=path.to_string_lossy().into_owned();
@@ -2712,6 +2715,7 @@ impl Shell {
                 let hist_dir = self.files.local().join("screenshot");
                 let emit = self.emit.clone();
                 let log = self.files.logger();
+                let to_clips = self.src.clips.as_ref().map(Clips::png_adder);
                 worker::aside(move || {
                     let png = match pilune_platform::snap::encode_png(&bmp) {
                         Ok(p) => p,
@@ -2721,6 +2725,9 @@ impl Shell {
                             return;
                         }
                     };
+                    if let Some(add) = to_clips {
+                        add(png.clone());
+                    }
                     let stamp = pilune_platform::snap::local_stamp_now();
                     match pilune_platform::snap::save_unique_png(&save_dir, &stamp, &png) {
                         Ok(saved) => {

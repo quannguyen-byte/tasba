@@ -79,6 +79,7 @@ enum Cmd {
     ImageBytes(mpsc::Sender<usize>),
     Copy(u32),
     Paste { id: u32, plain: bool, target: Option<isize> },
+    AddPng(Vec<u8>),
     Pin(u32),
     Move { id: u32, to: usize },
     Drop(u32),
@@ -107,13 +108,13 @@ impl Clips {
     }
 
     fn send(&self, cmd: Cmd) {
-        let _ = self.tx.send(cmd);
-        if self.hwnd != 0 {
-            // SAFETY: Đánh thức vòng lặp tin của cửa sổ kho tạm trên luồng riêng.
-            unsafe {
-                let _ = PostMessageW(Some(HWND(self.hwnd as _)), WM_CMD, WPARAM(0), LPARAM(0));
-            }
-        }
+        send_to(&self.tx, self.hwnd, cmd);
+    }
+
+    /// Hàm đưa ảnh PNG vừa chụp lên đầu kho mà không đổi clipboard, gọi được từ luồng khác.
+    pub fn png_adder(&self) -> impl Fn(Vec<u8>) + Send + 'static {
+        let (tx, hwnd) = (self.tx.clone(), self.hwnd);
+        move |png| send_to(&tx, hwnd, Cmd::AddPng(png))
     }
 
     /// Đưa mục này trở lại clipboard và lên đầu danh sách (nếu chưa ghim).
@@ -160,6 +161,16 @@ impl Clips {
 
     pub fn clear(&self) {
         self.send(Cmd::Clear);
+    }
+}
+
+fn send_to(tx: &mpsc::Sender<Cmd>, hwnd: isize, cmd: Cmd) {
+    let _ = tx.send(cmd);
+    if hwnd != 0 {
+        // SAFETY: Đánh thức vòng lặp tin của cửa sổ kho tạm trên luồng riêng.
+        unsafe {
+            let _ = PostMessageW(Some(HWND(hwnd as _)), WM_CMD, WPARAM(0), LPARAM(0));
+        }
     }
 }
 
@@ -1112,6 +1123,11 @@ unsafe extern "system" fn clip_wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LP
                                 }
                             }
                         }
+                        Cmd::AddPng(png) => {
+                            if let Some((p, thumb)) = image_payload(ImageFmt::Png, png) {
+                                clips_dirty |= r.store.ingest(p, Some(thumb), now_unix(), false);
+                            }
+                        }
                         Cmd::Pin(_) | Cmd::Move { .. } | Cmd::Drop(_) | Cmd::Undo => {
                             let dropping = matches!(cmd, Cmd::Drop(_) | Cmd::Undo);
                             // Giao diện đã đổi chỗ trước, nên luôn gửi lại thứ tự thật, kể cả khi không lưu được.
@@ -1290,11 +1306,32 @@ fn read_clipboard(hwnd: HWND, fmts: &Formats) -> Option<(Payload, Option<Pic>)> 
         {
             // Trả clipboard trước khi giải mã, ảnh lớn mất cả trăm mili giây.
             drop(guard);
-            let (w, h, thumb) = decode_image(kind, &raw)?;
-            return Some((Payload::Image { fmt: kind, w, h, raw }, Some(thumb)));
+            return image_payload(kind, raw).map(|(p, thumb)| (p, Some(thumb)));
         }
     }
     None
+}
+
+fn image_payload(fmt: ImageFmt, mut raw: Vec<u8>) -> Option<(Payload, Pic)> {
+    if fmt == ImageFmt::Png {
+        raw.truncate(png_len(&raw));
+    }
+    let (w, h, thumb) = decode_image(fmt, &raw)?;
+    Some((Payload::Image { fmt, w, h, raw }, thumb))
+}
+
+/// Độ dài thật của PNG. `GlobalSize` có thể làm tròn lên, phần thừa khiến cùng một ảnh thành hai mục.
+fn png_len(raw: &[u8]) -> usize {
+    let mut at = 8usize;
+    while let Some(head) = raw.get(at..at.saturating_add(8)) {
+        let len = u32::from_be_bytes([head[0], head[1], head[2], head[3]]) as usize;
+        let Some(end) = at.checked_add(12).and_then(|n| n.checked_add(len)).filter(|n| *n <= raw.len()) else { break };
+        if &head[4..] == b"IEND" {
+            return end;
+        }
+        at = end;
+    }
+    raw.len()
 }
 
 fn read_hdrop() -> Option<Vec<String>> {
@@ -1592,9 +1629,27 @@ where
 
 /// Trả về số thứ tự clipboard của lần ghi này, hoặc 0 khi ghi xong đã có app khác chép đè.
 fn write_clipboard(hwnd: HWND, fmts: &Formats, payload: &Payload) -> Option<u32> {
+    // Paint và nhiều app chat không đọc `"PNG"`, nên ảnh PNG đặt kèm bản `CF_DIB`.
+    let mut dib = match payload {
+        Payload::Image { fmt: ImageFmt::Png, raw, .. } => {
+            crate::snap::decode_png(raw).ok().and_then(|bmp| alloc_global(&crate::snap::dib_bytes(&bmp)))
+        }
+        _ => None,
+    };
     write_clipboard_with(hwnd, fmts, payload, |format, raw| {
-        // SAFETY: Clipboard đang mở sau `EmptyClipboard`; `raw` là `HGLOBAL` hợp lệ của `GMEM_MOVEABLE`.
-        unsafe { SetClipboardData(format, Some(HANDLE(raw.0))) }.is_ok()
+        // SAFETY: Clipboard đang mở sau `EmptyClipboard`; các khối là `HGLOBAL` hợp lệ của `GMEM_MOVEABLE`, đặt được thì thuộc về Windows.
+        unsafe {
+            if SetClipboardData(format, Some(HANDLE(raw.0))).is_err() {
+                return false;
+            }
+            if let Some(block) = &mut dib
+                && let Some(h) = block.0
+                && SetClipboardData(u32::from(CF_DIB.0), Some(HANDLE(h.0))).is_ok()
+            {
+                block.0 = None;
+            }
+        }
+        true
     })
 }
 
@@ -1656,6 +1711,14 @@ mod tests {
             assert!(write_clipboard(hwnd, &terminal_formats(), &Payload::Text("khác".into())).is_some());
             assert!(!same_clip(seq, now()));
         }
+        // Ảnh chụp dán được cả ở app chỉ đọc `CF_DIB`, và vẫn là đúng một ảnh khi đọc lại.
+        let _com = ComGuard::init();
+        let png = crate::snap::encode_png(&Bitmap { w: 8, h: 4, px: vec![255; 8 * 4 * 4] }).unwrap();
+        let (payload, _) = image_payload(ImageFmt::Png, png).unwrap();
+        assert!(write_clipboard(hwnd, &terminal_formats(), &payload).is_some());
+        // SAFETY: Chỉ hỏi định dạng đang có.
+        assert!(unsafe { IsClipboardFormatAvailable(u32::from(CF_DIB.0)) }.is_ok());
+        assert_eq!(read_clipboard(hwnd, &terminal_formats()).map(|(p, _)| p), Some(payload));
     }
 
     #[test]
@@ -1723,6 +1786,34 @@ mod tests {
         }
         assert!(store.edit_pin(Cmd::Move { id: a, to: 0 }, |_| Err(std::io::Error::other("lỗi"))).is_err());
         assert_eq!(lines(&store), ["chưa ghim", "b", "c", "a"]);
+    }
+
+    #[test]
+    fn a_saved_and_copied_capture_is_one_newest_item() {
+        let _com = ComGuard::init();
+        let shot = |seed: u8| {
+            let px = (0..64 * 48 * 4).map(|i| if i % 4 == 3 { 255 } else { (i as u8).wrapping_mul(seed) }).collect();
+            crate::snap::encode_png(&Bitmap { w: 64, h: 48, px }).unwrap()
+        };
+        let mut store = Store::default();
+        let mut add = |raw: Vec<u8>, at| {
+            let (p, thumb) = image_payload(ImageFmt::Png, raw).unwrap();
+            store.ingest(p, Some(thumb), at, false)
+        };
+        assert!(add(shot(3), 1));
+        assert!(add(shot(7), 2));
+        // Cùng ảnh đó đọc lại từ clipboard, khối nhớ dài hơn PNG vài byte.
+        let mut padded = shot(3);
+        padded.extend([0; 5]);
+        assert!(add(padded, 3));
+        let list = store.clips();
+        assert_eq!(list.iter().map(|c| (&c.kind, c.at)).collect::<Vec<_>>(), [
+            (&ClipKind::Image(64, 48), 3),
+            (&ClipKind::Image(64, 48), 2),
+        ]);
+        assert!(list.iter().all(|c| c.thumb.is_some()));
+        assert_eq!((png_len(b""), png_len(&[0; 40])), (0, 40));
+        assert!(image_payload(ImageFmt::Png, vec![1, 2, 3]).is_none());
     }
 
     #[test]

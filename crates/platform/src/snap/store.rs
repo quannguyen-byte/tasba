@@ -139,7 +139,11 @@ pub fn decode_png(bytes: &[u8]) -> io::Result<Bitmap> {
 
 /// Tạo đồng thời dữ liệu `"PNG"` và `CF_DIB` từ ảnh chụp mà không chạm clipboard thật của máy.
 pub fn build_clipboard_image(bmp: &Bitmap) -> io::Result<ClipboardImage> {
-    let png = encode_png(bmp)?;
+    Ok(ClipboardImage { png: encode_png(bmp)?, dib: dib_bytes(bmp) })
+}
+
+/// Ảnh dạng `CF_DIB`, thứ mọi app dán được, kể cả app không đọc `"PNG"`.
+pub(crate) fn dib_bytes(bmp: &Bitmap) -> Vec<u8> {
     let row_bytes = (bmp.w as usize) * 4;
     let img_bytes = row_bytes * (bmp.h as usize);
     let hdr = BITMAPINFOHEADER {
@@ -162,7 +166,7 @@ pub fn build_clipboard_image(bmp: &Bitmap) -> io::Result<ClipboardImage> {
         let start = y * row_bytes;
         dib.extend_from_slice(&bmp.px[start..start + row_bytes]);
     }
-    Ok(ClipboardImage { png, dib })
+    dib
 }
 
 /// Đặt ảnh đã chuẩn bị vào clipboard Windows (chỉ gọi từ tương tác thật của người dùng).

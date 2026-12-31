@@ -611,6 +611,17 @@ pub fn day_number(year: i32, month: u8, day: u8) -> i64 {
     era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468
 }
 
+/// Ngày viết bằng số đặt tháng trước, trừ các bản dịch có thứ tự riêng.
+pub fn month_first() -> bool {
+    crate::lang::active() <= 1
+}
+
+/// Hai số gõ tay thành `(ngày, tháng)`. Số đầu không thể là tháng (`28/12`) thì hiểu là ngày.
+pub fn typed_day(a: u8, b: u8, year: i32) -> Option<(u8, u8)> {
+    let valid = |d: u8, m: u8| ((1..=12).contains(&m) && (1..=days_in(year, m)).contains(&d)).then_some((d, m));
+    if month_first() { valid(b, a).or_else(|| if a > 12 { valid(a, b) } else { None }) } else { valid(a, b) }
+}
+
 /// Ngược lại với [`day_number`]: năm, tháng, ngày.
 pub fn date_of(day: i64) -> (i32, u8, u8) {
     let z = day + 719_468;
@@ -746,7 +757,7 @@ fn stopwatch(app: &App) -> Face {
 
 // ---- Đếm ngược ----
 
-/// Đọc chuỗi dạng `"Bảo vệ đồ án 15/6"`, `"Tết 1/1 âm"`, `"Tết 1/1/2027 âm"`.
+/// Đọc chuỗi dạng `"Bảo vệ đồ án 6/15"`, `"Tết 1/1 âm"`, `"Tết 1/1/2027 âm"`.
 pub fn parse_countdown(raw: &str) -> Option<(String, u8, u8, Option<i32>, bool)> {
     let mut s = raw.trim();
     if s.is_empty() {
@@ -774,8 +785,8 @@ pub fn parse_countdown(raw: &str) -> Option<(String, u8, u8, Option<i32>, bool)>
     }
     let sep = if date_tok.contains('/') { '/' } else if date_tok.contains('-') { '-' } else { return None };
     let mut parts = date_tok.split(sep);
-    let day: u8 = parts.next()?.parse().ok()?;
-    let month: u8 = parts.next()?.parse().ok()?;
+    let a: u8 = parts.next()?.parse().ok()?;
+    let b: u8 = parts.next()?.parse().ok()?;
     let year: Option<i32> = match parts.next() {
         Some(y) if !y.is_empty() => {
             let y: i32 = y.parse().ok()?;
@@ -787,18 +798,17 @@ pub fn parse_countdown(raw: &str) -> Option<(String, u8, u8, Option<i32>, bool)>
         Some(_) => return None,
         None => None,
     };
-    if parts.next().is_some() || !(1..=12).contains(&month) || day == 0 {
+    if parts.next().is_some() {
         return None;
     }
-    if lunar {
-        if day > 30 || year.is_some_and(|year| lunar::to_solar(LunarDate { year, month, day, leap: false }).is_none()) {
-            return None;
-        }
-    } else {
-        let max_d = days_in(year.unwrap_or(2024), month);
-        if day > max_d {
-            return None;
-        }
+    // Ngày âm luôn đọc ngày trước tháng.
+    let (day, month) = if lunar { (a, b) } else { typed_day(a, b, year.unwrap_or(2024))? };
+    if lunar
+        && (!(1..=12).contains(&month)
+            || !(1..=30).contains(&day)
+            || year.is_some_and(|year| lunar::to_solar(LunarDate { year, month, day, leap: false }).is_none()))
+    {
+        return None;
     }
     Some((title.to_string(), day, month, year, lunar))
 }
@@ -846,7 +856,7 @@ fn resolve_countdown_date(c: &Countdown, clock: &Clock) -> Option<(i32, u8, u8, 
 fn countdown(app: &App) -> Face {
     let c = &app.clock;
     let field = Block::Field(Field {
-        hint: crate::t!("Bảo vệ đồ án 15/6 hoặc Tết 1/1 âm", "Exam 15/6 or Tet 1/1 lunar").into(),
+        hint: crate::t!("Bảo vệ đồ án 6/15 hoặc Tết 1/1 âm", "Exam 6/15 or Tet 1/1 lunar").into(),
         make: |s| Action::Widget(super::Do::Time(Do::CountdownAdd(s))),
     });
     if c.year == 0 || c.month == 0 || c.day == 0 {
@@ -885,9 +895,9 @@ fn countdown(app: &App) -> Face {
     let mut card = Vec::new();
     if let Some((item, (sy, sm, sd, diff))) = nearest {
         let sub_date = if item.lunar {
-            crate::tf!("{sd}/{sm}/{sy} · {}/{} âm", "{sm}/{sd}/{sy} · lunar {1}/{0}", item.day, item.month)
+            crate::tf!("{sm:02}/{sd:02}/{sy} · {}/{} âm", "{sm}/{sd}/{sy} · lunar {1}/{0}", item.day, item.month)
         } else {
-            crate::tf!("{sd}/{sm}/{sy}", "{sm}/{sd}/{sy}")
+            crate::tf!("{sm:02}/{sd:02}/{sy}", "{sm}/{sd}/{sy}")
         };
         let hero = if *diff == 0 {
             Hero::new(crate::t!("Hôm nay", "Today"), format!("{} · {sub_date}", item.title))
@@ -904,9 +914,9 @@ fn countdown(app: &App) -> Face {
             .iter()
             .map(|(item, (sy, sm, sd, diff))| {
                 let sub = if item.lunar {
-                    crate::tf!("{sd}/{sm}/{sy} · {}/{} âm", "{sm}/{sd}/{sy} · lunar {1}/{0}", item.day, item.month)
+                    crate::tf!("{sm:02}/{sd:02}/{sy} · {}/{} âm", "{sm}/{sd}/{sy} · lunar {1}/{0}", item.day, item.month)
                 } else {
-                    crate::tf!("{sd}/{sm}/{sy}", "{sm}/{sd}/{sy}")
+                    crate::tf!("{sm:02}/{sd:02}/{sy}", "{sm}/{sd}/{sy}")
                 };
                 let (val, tone) = if *diff == 0 {
                     (crate::t!("Hôm nay", "Today").into(), Tone::Accent)

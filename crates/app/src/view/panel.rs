@@ -10,6 +10,7 @@ use pilune_core::fmt;
 use pilune_core::layout::{Cell, Do, Grid, Layout, place};
 use pilune_core::msg::{Action, Card, Page, Place};
 use pilune_core::settings;
+use pilune_core::widget::site::Site;
 use pilune_core::widget::{self, WidgetId, days, intern, online, time};
 use pilune_ui::node::{
     Align, Fill, Gesture, Key, Kind, Len, Motion, Node, Shape, TextStyle, col, icon, pic, row, shape,
@@ -594,7 +595,7 @@ fn home_today(cx: &Cx) -> Node<Action> {
                     .hover(WHITE.alpha(0.08))
                     .grow()
                     .button(
-                        t!(format!("{}, {d}/{m}", names[i as usize]), format!("{}, {} {d}", names[i as usize], super::month(m))),
+                        t!(format!("{}, {m:02}/{d:02}", names[i as usize]), format!("{}, {} {d}", names[i as usize], super::month(m))),
                         Action::Widget(widget::Do::Time(time::Do::HomePickDay(y, m, d))),
                     ),
             );
@@ -998,8 +999,8 @@ fn tile_widget(cx: &Cx, id: WidgetId) -> Node<Action> {
         _ => super::widget::chip_bits(cx, id),
     };
     let name = cx.app.cluster_name(id);
-    let click = if id == super::widget::YOUTUBE {
-        Action::YouTube
+    let click = if let Some(site) = Site::of(id) {
+        Action::Site(site)
     } else if cx.app.widgets.plugins.iter().any(|p| p.id == id && p.state == widget::PluginState::NeedsSetup) {
         Action::Settings(pilune_core::settings::Do::Plugin(Some(id)))
     } else {

@@ -645,9 +645,9 @@ fn github_hover_maps_local_dates_and_ignores_future_cells() {
         let chosen = cells[24 * 7 + 1];
         let r = chosen.rect;
         let label = chosen.label.as_deref().unwrap();
-        assert_eq!(label, "Thứ Ba, 22/12/2026 · 12 commit\nmay-trang (8)  ·  gio-mua (4)");
+        assert_eq!(label, "Thứ Ba, 12/22/2026 · 12 commit\nmay-trang (8)  ·  gio-mua (4)");
         assert_eq!(hit::at(&tree, r.x + r.w / 2., r.y + r.h / 2.).unwrap().id, chosen.id);
-        assert_eq!(cells[25 * 7 + 3].label.as_deref(), Some("Thứ Năm, 31/12/2026 · Không có commit"));
+        assert_eq!(cells[25 * 7 + 3].label.as_deref(), Some("Thứ Năm, 12/31/2026 · Không có commit"));
         let last = cells.last().unwrap();
         assert_eq!(last.label.as_deref(), Some("Thứ Sáu, 01/01/2027 · 16 commit"));
         let future = (last.rect.x + 5., last.rect.y + last.rect.h + 3. + 0.1);

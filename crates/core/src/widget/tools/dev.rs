@@ -413,9 +413,9 @@ fn split_timestamp(ms: i64, offset_secs: i64) -> (i32, u8, u8, u8, u8, u8, u16) 
 fn format_local_dt(ms: i64, offset_secs: i64) -> String {
     let (y, m, d, hh, mm, ss, sub) = split_timestamp(ms, offset_secs);
     if sub == 0 {
-        crate::tf!("{d:02}/{m:02}/{y:04} {hh:02}:{mm:02}:{ss:02}", "{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}")
+        crate::tf!("{m:02}/{d:02}/{y:04} {hh:02}:{mm:02}:{ss:02}", "{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}")
     } else {
-        crate::tf!("{d:02}/{m:02}/{y:04} {hh:02}:{mm:02}:{ss:02}.{sub:03}", "{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}")
+        crate::tf!("{m:02}/{d:02}/{y:04} {hh:02}:{mm:02}:{ss:02}.{sub:03}", "{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}")
     }
 }
 
@@ -450,7 +450,7 @@ pub fn parse_unix_or_date(raw: &str, clock: &Clock) -> Option<(i64, i64)> {
             Some((n, n.checked_mul(1_000)?))
         };
     }
-    // 2. Thử đọc chuỗi ngày ISO (`YYYY-MM-DD[...]`) hoặc kiểu Việt Nam (`DD/MM/YYYY[...]`).
+    // 2. Thử đọc chuỗi ngày ISO (`YYYY-MM-DD[...]`) hoặc tháng trước ngày (`MM/DD/YYYY[...]`).
     parse_datetime(s, local_offset_secs(clock)).map(|ms| (ms.div_euclid(1_000), ms))
 }
 
@@ -470,9 +470,10 @@ fn parse_datetime(s: &str, default_offset: i64) -> Option<i64> {
         (y, m, d)
     } else if date_part.contains('/') {
         let mut p = date_part.split('/');
-        let d: u8 = p.next()?.parse().ok()?;
-        let m: u8 = p.next()?.parse().ok()?;
+        let a: u8 = p.next()?.parse().ok()?;
+        let b: u8 = p.next()?.parse().ok()?;
         let y: i32 = p.next()?.parse().ok()?;
+        let (d, m) = time::typed_day(a, b, y)?;
         if p.next().is_some() {
             return None;
         }
@@ -568,7 +569,7 @@ fn unix_blocks(app: &App, input: &str, card: &mut Vec<Block>) {
         (s, m, false)
     } else {
         card.push(Block::Lines(vec![
-            Line::new(crate::t!("Không đọc được mốc giờ", "Invalid timestamp"), crate::t!("Thử 1798095900 hoặc 24/12/2026 14:05", "Try 1798095900 or 2026-12-24 14:05")).tone(Tone::Bad),
+            Line::new(crate::t!("Không đọc được mốc giờ", "Invalid timestamp"), crate::t!("Thử 1798095900 hoặc 12/24/2026 14:05", "Try 1798095900 or 2026-12-24 14:05")).tone(Tone::Bad),
         ]));
         return;
     };
@@ -910,7 +911,7 @@ mod tests {
         assert_eq!(parse_unix_or_date("1798095900", &clock), Some((1_798_095_900, 1_798_095_900_000)));
         assert_eq!(parse_unix_or_date("1798095900123", &clock), Some((1_798_095_900, 1_798_095_900_123)));
         assert_eq!(parse_unix_or_date("2026-12-24T07:05:00Z", &clock), Some((1_798_095_900, 1_798_095_900_000)));
-        assert_eq!(parse_unix_or_date("24/12/2026 14:05:00", &clock), Some((1_798_095_900, 1_798_095_900_000)));
+        assert_eq!(parse_unix_or_date("12/24/2026 14:05:00", &clock), Some((1_798_095_900, 1_798_095_900_000)));
         assert_eq!(parse_unix_or_date("2026-02-30", &clock), None);
     }
 

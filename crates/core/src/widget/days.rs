@@ -248,9 +248,9 @@ fn calendar(app: &App) -> Face {
             ]
         }
     } else if show_lunar {
-        vec![Bit::Text(crate::tf!("{}/{} · {}", "{1}/{0} · {2}", c.day, c.month, today_lunar.short_label()), Tone::Plain)]
+        vec![Bit::Text(crate::tf!("{1:02}/{0:02} · {2}", "{1}/{0} · {2}", c.day, c.month, today_lunar.short_label()), Tone::Plain)]
     } else {
-        vec![Bit::Text(crate::tf!("{}/{}", "{1}/{0}", c.day, c.month), Tone::Plain)]
+        vec![Bit::Text(crate::tf!("{1:02}/{0:02}", "{1}/{0}", c.day, c.month), Tone::Plain)]
     };
 
     let (view_y, view_m) = app.widgets.time.cal_view.unwrap_or((c.year, c.month));
@@ -294,11 +294,11 @@ fn calendar(app: &App) -> Face {
         let month = crate::fmt::month(pm);
         if py == c.year { format!("{prefix}, {month} {pd}") } else { format!("{prefix}, {month} {pd}, {py}") }
     } else if picked == (c.year, c.month, c.day) {
-        format!("Hôm nay, {pd}/{pm}")
+        format!("Hôm nay, {pm:02}/{pd:02}")
     } else if py == c.year {
-        format!("{}, {pd}/{pm}", cap_weekday(pw))
+        format!("{}, {pm:02}/{pd:02}", cap_weekday(pw))
     } else {
-        format!("{}, {pd}/{pm}/{py}", cap_weekday(pw))
+        format!("{}, {pm:02}/{pd:02}/{py}", cap_weekday(pw))
     };
     card.push(Block::Section(day_heading));
 
@@ -414,9 +414,9 @@ fn moon(app: &App) -> Face {
     let upcoming = |y, m, d, days: i64| {
         let w = cap_weekday(weekday_of(day_number(y, m, d)));
         match days {
-            0 => crate::tf!("Hôm nay, {d}/{m}", "Today, {m}/{d}"),
-            1 => crate::tf!("{w}, {d}/{m} · ngày mai", "{w}, {m}/{d} · tomorrow"),
-            n => crate::tf!("{w}, {d}/{m} · {n} ngày nữa", "{w}, {m}/{d} · in {n}d"),
+            0 => crate::tf!("Hôm nay, {m:02}/{d:02}", "Today, {m}/{d}"),
+            1 => crate::tf!("{w}, {m:02}/{d:02} · ngày mai", "{w}, {m}/{d} · tomorrow"),
+            n => crate::tf!("{w}, {m:02}/{d:02} · {n} ngày nữa", "{w}, {m}/{d} · in {n}d"),
         }
     };
     let age = format!("{:.1}", now_moon.age_days).replace('.', crate::t!(",", "."));
@@ -473,7 +473,7 @@ mod tests {
             })
             .collect::<Vec<_>>()
             .join(" ");
-        assert!(chip_text.contains("25/12") && chip_text.contains("17/11 âm"), "chip: {chip_text}");
+        assert!(chip_text.contains("12/25") && chip_text.contains("17/11 âm"), "chip: {chip_text}");
 
         let month = f
             .card

@@ -4445,9 +4445,9 @@ fn clock_options(cx: &Cx) -> N {
                     cx,
                     t!("Ngày", "Date"),
                     &[
-                        style(t!("26/12", "12/26"), DateStyle::Numeric, "numeric"),
+                        style(t!("12/26", "12/26"), DateStyle::Numeric, "numeric"),
                         style(t!("26 thg 12", "Dec 26"), DateStyle::Text, "text"),
-                        style(t!("26/12/2026", "12/26/2026"), DateStyle::Year, "year"),
+                        style(t!("12/26/2026", "12/26/2026"), DateStyle::Year, "year"),
                     ],
                 ),
             ),
@@ -4463,7 +4463,7 @@ fn clock(cx: &Cx, s: &Settings) -> Vec<N> {
     advanced(s, &mut out, || {
         vec![group(
             "",
-            vec![editable(cx, s, t!("Mẫu ngày riêng", "Custom date"), &c.clock.pattern, "%a %d/%m/%Y", Slot::Text("clock".into(), "pattern".into()))],
+            vec![editable(cx, s, t!("Mẫu ngày riêng", "Custom date"), &c.clock.pattern, "%a %m/%d/%Y", Slot::Text("clock".into(), "pattern".into()))],
         )]
     });
     out

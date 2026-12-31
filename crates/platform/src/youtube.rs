@@ -1,4 +1,4 @@
-//! Cửa sổ xem YouTube: một cửa sổ Cốc Cốc kiểu app, tách khỏi các tab đang mở nhưng dùng chung
+//! Cửa sổ riêng cho YouTube, Facebook và TikTok: mỗi trang một cửa sổ Cốc Cốc kiểu app, tách khỏi các tab đang mở nhưng dùng chung
 //! hồ sơ nên đã đăng nhập sẵn. Máy không có Cốc Cốc thì dùng Edge.
 //!
 //! Bấm lần đầu thì mở ngay cạnh nút, bấm nữa thì ẩn, bấm nữa thì hiện lại đúng chỗ đang xem.
@@ -25,11 +25,12 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, Error, HSTRING, Result, w};
 
+use pilune_core::widget::site::Site;
+
 mod grow;
 use grow::Cover;
 pub use grow::Curve;
 
-const HOME: &str = "https://www.youtube.com/";
 
 /// Cỡ cửa sổ lúc mở, trước khi nhân tỉ lệ màn hình.
 const SIZE: (i32, i32) = (960, 600);
@@ -44,11 +45,11 @@ pub struct Feel {
 }
 
 /// Mở, ẩn hoặc hiện lại cửa sổ. `old` là hồ sơ riêng của các bản trước, `at` là chỗ vừa bấm.
-pub fn toggle(old: &Path, at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
+pub fn toggle(site: Site, old: &Path, at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
     // Đang mở hoặc đang thu thì bỏ qua lần bấm này, kẻo mở hai cái.
     static BUSY: Mutex<()> = Mutex::new(());
     let Ok(_busy) = BUSY.try_lock() else { return Ok(()) };
-    let Some(exe) = chosen() else { return crate::system::open_url(HOME) };
+    let Some(exe) = chosen() else { return crate::system::open_url(&home(site)) };
     let before = former(old);
     for &(hwnd, _) in windows().iter().filter(|(_, pid)| before.contains(pid)) {
         // Bản trước dùng hồ sơ riêng. Đóng nó để không còn một cửa sổ ẩn chạy ngầm mãi.
@@ -57,7 +58,7 @@ pub fn toggle(old: &Path, at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
             let _ = PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
         }
     }
-    let Some(hwnd) = find(&exe, &before) else { return open(&exe, &before, at, feel) };
+    let Some(hwnd) = find(site, &exe, &before) else { return open(site, &exe, &before, at, feel) };
     // SAFETY: Chỉ đọc trạng thái hiện.
     let hidden = !unsafe { IsWindowVisible(hwnd) }.as_bool();
     if hidden || crate::taskmgr::is_minimized_or_occluded(hwnd) {
@@ -181,9 +182,9 @@ fn button(at: (i32, i32)) -> RECT {
 
 /// Tình trạng cửa sổ, để thử trên máy thật.
 #[doc(hidden)]
-pub fn state(old: &Path) -> String {
+pub fn state(site: Site, old: &Path) -> String {
     let Some(exe) = chosen() else { return "no Coc Coc or Edge".into() };
-    let Some(hwnd) = find(&exe, &former(old)) else { return "no window".into() };
+    let Some(hwnd) = find(site, &exe, &former(old)) else { return "no window".into() };
     let r = frame(hwnd);
     // SAFETY: Chỉ đọc trạng thái hiện.
     let shown = unsafe { IsWindowVisible(hwnd) }.as_bool();
@@ -192,8 +193,8 @@ pub fn state(old: &Path) -> String {
 
 /// Đóng riêng cửa sổ này, để thử trên máy thật.
 #[doc(hidden)]
-pub fn close(old: &Path) {
-    if let Some(hwnd) = chosen().and_then(|exe| find(&exe, &former(old))) {
+pub fn close(site: Site, old: &Path) {
+    if let Some(hwnd) = chosen().and_then(|exe| find(site, &exe, &former(old))) {
         // SAFETY: Chỉ gửi lệnh đóng tới đúng cửa sổ YouTube.
         unsafe {
             let _ = PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
@@ -201,12 +202,16 @@ pub fn close(old: &Path) {
     }
 }
 
-fn open(exe: &Path, before: &[u32], at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
+fn home(site: Site) -> String {
+    format!("https://{}/", site.host())
+}
+
+fn open(site: Site, exe: &Path, before: &[u32], at: (i32, i32), feel: Option<&Feel>) -> Result<()> {
     let (work, scale) = monitor(at.0, at.1).map_or((RECT { left: 0, top: 0, right: 1280, bottom: 720 }, 1.0), |(i, s)| (i.rcWork, s));
     let r = beside(at, work, scale);
     let dip = |v: i32| (v as f32 / scale).round() as i32;
     let mut run = Command::new(exe);
-    run.arg(format!("--app={HOME}"));
+    run.arg(format!("--app={}", home(site)));
     run.arg(format!("--window-size={},{}", dip(r.right - r.left), dip(r.bottom - r.top)));
     run.arg(format!("--window-position={},{}", dip(r.left), dip(r.top)));
     run.spawn().map(drop).map_err(Error::from)?;
@@ -218,7 +223,7 @@ fn open(exe: &Path, before: &[u32], at: (i32, i32), feel: Option<&Feel>) -> Resu
     });
     for _ in 0..400 {
         settle(20);
-        if let Some(hwnd) = find(exe, before) {
+        if let Some(hwnd) = find(site, exe, before) {
             // Tham số vị trí của Chromium lệch khi hai màn hình khác tỉ lệ, nên đặt lại bằng pixel thật.
             let (outer, inner) = (frame(hwnd), seen(hwnd));
             shift(
@@ -292,19 +297,19 @@ fn former(old: &Path) -> Vec<u32> {
     [old.to_path_buf(), old.with_file_name("youtube-coccoc")].into_iter().filter_map(holder).collect()
 }
 
-/// Cửa sổ YouTube của trình duyệt này. Cửa sổ mở bằng `--app` mang mã app có tên trang, cửa sổ thường thì không,
+/// Cửa sổ của trang này trong trình duyệt này. Cửa sổ mở bằng `--app` mang mã app có tên trang, cửa sổ thường thì không,
 /// nên tìm ra cả khi Tasba vừa khởi động lại và không bao giờ đụng cửa sổ khác.
-fn find(exe: &Path, before: &[u32]) -> Option<HWND> {
+fn find(site: Site, exe: &Path, before: &[u32]) -> Option<HWND> {
     windows().into_iter().filter(|(_, pid)| !before.contains(pid)).find_map(|(hwnd, pid)| {
-        let ours = crate::apps::window_aumid(hwnd).is_some_and(|id| is_app(&id))
+        let ours = crate::apps::window_aumid(hwnd).is_some_and(|id| is_app(site, &id))
             && crate::apps::query_exe_and_start(pid)
                 .is_some_and(|(path, _)| exe.to_string_lossy().eq_ignore_ascii_case(&path));
         ours.then_some(hwnd)
     })
 }
 
-fn is_app(id: &str) -> bool {
-    id.to_lowercase().contains("www.youtube.com")
+fn is_app(site: Site, id: &str) -> bool {
+    id.to_lowercase().contains(site.host())
 }
 
 /// Mọi cửa sổ chính của trình duyệt nhân Chromium, kèm tiến trình của nó.
@@ -368,7 +373,9 @@ fn pause(window: &str) -> Result<()> {
 fn plays_in(source: &str, song: &str, window: &str) -> bool {
     let source = source.to_lowercase();
     // Cốc Cốc tự xưng là "Browser.…".
-    ["browser.", "coccoc", "msedge"].iter().any(|b| source.contains(b)) && !song.trim().is_empty() && window.contains(song.trim())
+    ["browser.", "coccoc", "msedge"].iter().any(|b| source.contains(b)) && !song.trim().is_empty()
+        // Trang không khai tên video thì trình duyệt lấy tên trang, có khi dài hơn tên cửa sổ.
+        && (window.contains(song.trim()) || !window.trim().is_empty() && song.contains(window.trim()))
 }
 
 #[cfg(test)]
@@ -388,9 +395,10 @@ mod tests {
 
     #[test]
     fn only_the_app_window_counts_as_ours() {
-        assert!(is_app("Browser.www.youtube.com_/"));
-        assert!(!is_app("Browser.3A35KGFM"));
-        assert!(!is_app("CocCoc._mail.google.com__.Default"));
+        assert!(is_app(Site::YouTube, "Browser.www.youtube.com_/"));
+        assert!(!is_app(Site::YouTube, "Browser.3A35KGFM"));
+        assert!(is_app(Site::Facebook, "Browser.www.facebook.com_/") && !is_app(Site::TikTok, "Browser.www.facebook.com_/"));
+        assert!(!is_app(Site::YouTube, "CocCoc._mail.google.com__.Default"));
     }
 
     #[test]

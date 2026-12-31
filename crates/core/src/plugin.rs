@@ -1934,9 +1934,9 @@ fn apply_filter(val: Value, filter: &str, root: &Value, item: Option<&Value>, no
         "ago" => parse_timestamp(&val).map_or(Value::Null, |ts| Value::String(fmt::ago(ts, now.unix))),
         "date" => parse_ymd(&val, now.tz).map_or(Value::Null, |(y, m, d)| {
             let s = if arg.is_some_and(|a| a.trim() == "year") {
-                crate::t!(format!("{d}/{m}/{y}"), format!("{} {d}, {y}", fmt::month(m)))
+                crate::t!(format!("{m:02}/{d:02}/{y}"), format!("{} {d}, {y}", fmt::month(m)))
             } else {
-                crate::t!(format!("{d}/{m}"), format!("{} {d}", fmt::month(m)))
+                crate::t!(format!("{m:02}/{d:02}"), format!("{} {d}", fmt::month(m)))
             };
             Value::String(s)
         }),
@@ -2854,7 +2854,7 @@ mod tests {
         assert_eq!(render_template("{week.downloads[-7:].downloads|sum}", &root, None, NOW), "3500");
         assert_eq!(render_template("{week.downloads[-7:].downloads|sum|short}", &root, None, NOW), "3,5 N");
         assert_eq!(render_template("{week.downloads[0:2].downloads|sum}", &root, None, NOW), "300");
-        assert_eq!(render_template("{week.downloads[-1].day|date}", &root, None, NOW), "25/12");
+        assert_eq!(render_template("{week.downloads[-1].day|date}", &root, None, NOW), "12/25");
         assert_eq!(render_template("{week.downloads|count}", &root, None, NOW), "8");
         assert_eq!(render_template("{stats.thousand|short}", &root, None, NOW), "1,2 N");
         assert_eq!(render_template("{stats.million|short}", &root, None, NOW), "3,4 Tr");
@@ -3496,7 +3496,7 @@ labels = ["{remember.followers[0].date|date}", "Hôm nay"]
         d2.insert("remember".into(), hist.to_value());
         let face = spec.render(&d2, &cfg, day2);
         assert_eq!(face.chip[1], Bit::Text("+50".into(), Tone::Good));
-        assert!(matches!(&face.card[0], Block::Chart(c) if c.points == [0.0, 1.0] && c.labels == ["25/12", "Hôm nay"]));
+        assert!(matches!(&face.card[0], Block::Chart(c) if c.points == [0.0, 1.0] && c.labels == ["12/25", "Hôm nay"]));
 
         // 95 ngày liên tiếp -> chỉ giữ đúng 90 ngày gần nhất.
         let mut hist90 = History::default();

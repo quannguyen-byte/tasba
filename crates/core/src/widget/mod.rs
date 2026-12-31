@@ -30,6 +30,7 @@ pub mod machine;
 pub mod mail;
 pub mod online;
 pub mod quote;
+pub mod site;
 pub mod time;
 pub mod tools;
 pub use time::zones;
@@ -430,6 +431,8 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("mail", label("Thư", "Mail"), Group::Online, "k-mail", label("Số thư chưa đọc và thư mới nhất", "Unread count and latest mail"))
         .net(label("dịch vụ thư đã thêm", "Mail services for your accounts")),
     info("messages", label("Tin nhắn", "Messages"), Group::Online, "f-chat", label("Tin mới từ Zalo, Messenger, WhatsApp, Telegram và các app chat", "New messages from Zalo, Messenger, WhatsApp, Telegram and more")),
+    info("facebook", "Facebook", Group::Online, "m-sub-facebook", label("Bấm để mở Facebook trong cửa sổ riêng, bấm nữa để ẩn", "Click to open Facebook in its own window, click again to hide")).net("facebook.com"),
+    info("tiktok", "TikTok", Group::Online, "m-sub-tiktok", label("Bấm để mở TikTok trong cửa sổ riêng, bấm nữa để ẩn", "Click to open TikTok in its own window, click again to hide")).net("tiktok.com"),
 ]);
 
 pub fn find(id: &str) -> Option<&'static Info> {
@@ -615,6 +618,7 @@ impl App {
             .or_else(|| chat::face(self, id))
             .or_else(|| online::face(self, id))
             .or_else(|| quote::face(self, id))
+            .or_else(|| site::face(id))
             .or_else(|| time::face(self, id))
             .or_else(|| days::face(self, id))
             .or_else(|| tools::face(self, id))

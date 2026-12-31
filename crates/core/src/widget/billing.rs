@@ -131,18 +131,18 @@ fn amount(s: &str, unit: &str) -> Option<u64> {
 }
 pub fn date(dn: i64) -> String {
     let (y, m, d) = date_of(dn);
-    format!("{d:02}/{m:02}/{y}")
+    if super::time::month_first() { format!("{m:02}/{d:02}/{y}") } else { format!("{d:02}/{m:02}/{y}") }
 }
 pub fn parse_date(s: &str) -> Option<i32> {
     let mut parts = s.trim().split('/');
-    let d = parts.next()?.parse().ok()?;
-    let m = parts.next()?.parse().ok()?;
+    let a = parts.next()?.parse().ok()?;
+    let b = parts.next()?.parse().ok()?;
     let y = parts.next()?.parse().ok()?;
-    (parts.next().is_none()
-        && (1900..=9999).contains(&y)
-        && (1..=12).contains(&m)
-        && (1..=days_in(y, m)).contains(&d))
-    .then(|| day_number(y, m, d) as i32)
+    if parts.next().is_some() || !(1900..=9999).contains(&y) {
+        return None;
+    }
+    let (d, m) = super::time::typed_day(a, b, y)?;
+    Some(day_number(y, m, d) as i32)
 }
 
 #[derive(Default, Debug, Clone)]
@@ -287,7 +287,7 @@ pub fn face(app: &App) -> super::Face {
         let (_, m, d) = date_of(dn);
         chip.push(super::Bit::Text(
             tf!(
-                "{} {d}/{m}",
+                "{} {m:02}/{d:02}",
                 "{} {m}/{d}",
                 plans(app)[i].name.chars().take(16).collect::<String>()
             ),
@@ -400,8 +400,8 @@ impl Draft {
             .parse()
             .map_err(|_| t!("Nhập số ngày nhắc trước.", "Enter days in advance."))?;
         let err = t!(
-            "Ngày không hợp lệ. Dùng ngày/tháng/năm.",
-            "Invalid date. Use DD/MM/YYYY."
+            "Ngày không hợp lệ. Dùng tháng/ngày/năm.",
+            "Invalid date. Use MM/DD/YYYY."
         );
         let anchor = parse_date(start).ok_or(err)?;
         let trial = if end.is_empty() {

@@ -159,7 +159,7 @@ fn subscriptions() {
             "day",
             view::card(&Cx::new(&app, 0, &ink), &Card::Widget("subscriptions")),
         );
-        change(&mut app, Do::Pick(4, "31/01/2027".into()));
+        change(&mut app, Do::Pick(4, "01/31/2027".into()));
         change(&mut app, Do::Save);
         let saved = app.saved.widgets.time.plans.last().unwrap();
         assert_eq!(saved.amount, Some(59000));

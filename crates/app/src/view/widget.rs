@@ -3,6 +3,7 @@
 use pilune_core::{t, tf};
 use pilune_core::color::{BAD, BLACK, Color, MUTED, OK, TILE2, WARN, WHITE};
 use pilune_core::widget::chat;
+use pilune_core::widget::site::Site;
 use pilune_core::fmt;
 use pilune_core::msg::{Action, Place};
 use pilune_core::widget::downloads::{
@@ -23,8 +24,6 @@ use super::{Cx, digits, ellipsis};
 /// Bề rộng phần trong của thẻ.
 pub const W: f32 = 350.0;
 const GAP: f32 = 8.0;
-/// Plugin này bấm vào là mở cửa sổ xem, không cần khoá.
-pub(super) const YOUTUBE: WidgetId = "youtube";
 const HOVER: Color = WHITE.alpha(0.07);
 const CHIP: Color = WHITE.alpha(0.12);
 const CHIP_HOVER: Color = WHITE.alpha(0.18);
@@ -53,13 +52,19 @@ pub(super) fn glyph(cx: &Cx, g: &Glyph, size: f32) -> Node<Action> {
 
 // ---- Trên thanh ----
 
-/// Nút phát tròn đỏ thay cho logo cũ.
-fn youtube_mark(size: f32) -> Node<Action> {
-    row([icon("f-play", (size * 0.56).round()).color(WHITE)])
-        .size(size, size)
-        .center()
-        .bg(Color::rgb(0xff0033))
-        .radius(size * 0.5)
+/// Dấu của một trang mở trong cửa sổ riêng.
+fn site_mark(site: Site, size: f32) -> Node<Action> {
+    let (name, scale, front, back) = match site {
+        Site::YouTube => ("f-play", 0.56, WHITE, Color::rgb(0xff0033)),
+        // Chữ f là phần khoét, nên nền trắng lộ ra thành chữ. Nền nhỏ hơn một chút để không viền trắng quanh mép.
+        Site::Facebook => ("m-sub-facebook", 1.0, Color::rgb(0x0866ff), WHITE),
+        Site::TikTok => ("m-sub-tiktok", 0.6, WHITE, Color::rgb(0x000000)),
+    };
+    if site == Site::Facebook {
+        let plate = row(Vec::new()).size(size - 3.0, size - 3.0).bg(back).radius(size * 0.5);
+        return stack([row([plate]).size(size, size).center(), icon(name, size).color(front)]).size(size, size);
+    }
+    row([icon(name, (size * scale).round()).color(front)]).size(size, size).center().bg(back).radius(size * 0.5)
 }
 
 /// Phần trong của cụm. `None` khi không còn tiện ích này, ví dụ plugin vừa bị xoá.
@@ -89,15 +94,16 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
             _ => {}
         }
     }
-    if id == YOUTUBE {
-        // Đây là nút mở cửa sổ xem, số người đăng ký chỉ hiện trong bảng.
-        kids = vec![youtube_mark(18.0), text("YouTube", 14.5, 600)];
+    let site = Site::of(id);
+    if let Some(site) = site {
+        // Đây là nút mở cửa sổ, số người đăng ký YouTube chỉ hiện trong bảng.
+        kids = vec![site_mark(site, 18.0), text(site.name(), 14.5, 600)];
     } else {
         kids.extend(face.chip.iter().enumerate().map(|(i, b)| bit(cx, id, i, b)));
     }
     let place = find(id).and_then(|i| i.page).map_or(Place::Card(pilune_core::msg::Card::Widget(id)), Place::Panel);
-    let click = if id == YOUTUBE {
-        Action::YouTube
+    let click = if let Some(site) = site {
+        Action::Site(site)
     } else if plugin.is_some_and(|p| p.state == PluginState::NeedsSetup) {
         Action::Settings(pilune_core::settings::Do::Plugin(Some(id)))
     } else {
@@ -114,7 +120,7 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
         } else if let Some(value) = face.chip.iter().find_map(|bit| match bit {
             Bit::Number(s) | Bit::Text(s, _) if !s.is_empty() => Some(s),
             _ => None,
-        }).filter(|_| id != YOUTUBE) {
+        }).filter(|_| site.is_none()) {
             parts.push(super::ellipsis(value, 11., 550).max_w(cx.thickness() - 6.).color(WHITE));
         }
         return Some(col(parts).align(Align::Center).gap(2.).button(name, click));
@@ -124,8 +130,8 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
 
 /// Icon của một tiện ích, một ô của pill hay một plugin.
 pub(super) fn badge(cx: &Cx, id: &str, size: f32) -> Node<Action> {
-    if id == YOUTUBE {
-        return youtube_mark(size);
+    if let Some(site) = Site::of(id) {
+        return site_mark(site, size);
     }
     if id == "subscriptions"
         && let Some(mark) = super::billing::next_logo(cx, size)
@@ -149,7 +155,7 @@ pub(super) fn chip_bits(cx: &Cx, id: WidgetId) -> Node<Action> {
     if kids.is_empty() {
         let plugin = cx.app.widgets.plugins.iter().find(|p| p.id == id);
         let about = match plugin.map(|p| &p.state) {
-            _ if id == YOUTUBE => t!("Bấm để xem", "Click to watch"),
+            _ if Site::of(id).is_some() => t!("Bấm để mở", "Click to open"),
             Some(PluginState::NeedsSetup) => t!("Bấm để thiết lập", "Click to set up"),
             Some(PluginState::Failed(_)) => t!("Không đọc được", "Unavailable"),
             Some(_) => t!("Đang đọc…", "Loading…"),

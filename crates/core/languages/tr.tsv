@@ -972,7 +972,7 @@ Ethernet
 Event Viewer	Olay Görüntüleyicisi
 Every … months	Her … ayda bir
 Everything stays as it is	Her şey olduğu gibi kalır
-Exam 15/6 or Tet 1/1 lunar	Sınav 15/6 veya 1/1 ay takvimi
+Exam 6/15 or Tet 1/1 lunar	Sınav 15/6 veya 1/1 ay takvimi
 Exchange rates	Döviz kurları
 Exclude	Hariç tut
 Exclude these apps	Bu uygulamaları hariç tut
@@ -1279,7 +1279,7 @@ Invalid config file	Geçersiz yapılandırma dosyası
 Invalid config, {at}	Geçersiz yapılandırma, {at}
 Invalid corner radius	Geçersiz köşe yarıçapı
 Invalid date	Geçersiz tarih
-Invalid date. Use DD/MM/YYYY.	Geçersiz tarih. GG/AA/YYYY kullan.
+Invalid date. Use MM/DD/YYYY.	Geçersiz tarih. GG/AA/YYYY kullan.
 Invalid email address	Geçersiz e-posta adresi
 Invalid exchange rates	geçersiz döviz kurları
 Invalid file type: {s}	Geçersiz dosya türü: {s}

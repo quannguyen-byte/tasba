@@ -1384,9 +1384,9 @@ impl App {
                 .replace("%m", &format!("{:02}", c.month)).replace("%Y", &c.year.to_string());
         }
         let date = match cfg.date {
-            DateStyle::Numeric => crate::tf!("{}/{}", "{1}/{0}", c.day, c.month),
+            DateStyle::Numeric => crate::tf!("{1:02}/{0:02}", "{1}/{0}", c.day, c.month),
             DateStyle::Text => crate::t!(format!("{} thg {}", c.day, c.month), format!("{} {}", crate::fmt::month(c.month), c.day)),
-            DateStyle::Year => crate::tf!("{}/{}/{}", "{1}/{0}/{2}", c.day, c.month, c.year),
+            DateStyle::Year => crate::tf!("{1:02}/{0:02}/{2}", "{1}/{0}/{2}", c.day, c.month, c.year),
         };
         if cfg.weekday { crate::tf!("{day} {date}", "{day}, {date}") } else { date }
     }
@@ -3409,9 +3409,9 @@ impl App {
             Action::OpenLicenses => fx.push(Effect::OpenLicenses),
             Action::CheckUpdate => fx.push(Effect::CheckUpdate),
             Action::InstallUpdate => fx.push(Effect::InstallUpdate),
-            Action::YouTube => {
+            Action::Site(site) => {
                 self.set_open(None, fx);
-                fx.push(Effect::YouTube);
+                fx.push(Effect::Site(site));
             }
             Action::OpenConfig => {
                 self.set_open(None, fx);

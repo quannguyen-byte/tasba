@@ -903,8 +903,8 @@ fn first_run(files: &Files, config: &mut Config, write: bool) {
     }
 }
 
-/// Lò xo của pill cho cửa sổ YouTube, theo kiểu và tốc độ chuyển động đang chọn.
-fn youtube_feel() -> pilune_platform::youtube::Feel {
+/// Lò xo của pill cho cửa sổ của các trang web, theo kiểu và tốc độ chuyển động đang chọn.
+fn site_feel() -> pilune_platform::youtube::Feel {
     let curve = |spring: Spring| {
         let mut path = TrackedSpring::settled(0.0);
         path.retarget(spring, 1.0, Instant::now());
@@ -3101,7 +3101,7 @@ impl Shell {
                     | Effect::FocusMinimize(..)
                     | Effect::Save(_)
                     | Effect::EditConfig(_)
-                    | Effect::YouTube
+                    | Effect::Site(_)
                     | Effect::ShelfAdd(_)
                     | Effect::ShelfRemove(_)
                     | Effect::ShelfClear
@@ -3669,13 +3669,13 @@ impl Shell {
                 self.files.edit(&edit);
                 self.src.apps.configure(&self.app.config);
             }
-            Effect::YouTube => {
+            Effect::Site(site) => {
                 let profile = self.files.local().join("youtube");
                 let mut at = POINT::default();
                 // SAFETY: Chỉ đọc chỗ con trỏ lúc bấm.
                 let _ = unsafe { GetCursorPos(&mut at) };
-                let feel = (!self.app.reduced_motion).then(youtube_feel);
-                self.aside("youtube", move || pilune_platform::youtube::toggle(&profile, (at.x, at.y), feel.as_ref()));
+                let feel = (!self.app.reduced_motion).then(site_feel);
+                self.aside(site.name(), move || pilune_platform::youtube::toggle(site, &profile, (at.x, at.y), feel.as_ref()));
             }
             Effect::OpenConfig => self.perform(Effect::OpenFile(self.files.config_path().to_string_lossy().into())),
             Effect::OpenLicenses => {

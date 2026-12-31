@@ -105,7 +105,7 @@ fn cross_rate(rates: &BTreeMap<String, f64>, from: &str, to: &str) -> Option<f64
 fn short_date(iso: &str) -> String {
     let mut parts = iso.split('-');
     match (parts.next(), parts.next(), parts.next()) {
-        (Some(_), Some(m), Some(d)) => crate::tf!("{d}/{m}", "{m}/{d}"),
+        (Some(_), Some(m), Some(d)) => crate::tf!("{m}/{d}", "{m}/{d}"),
         _ => iso.into(),
     }
 }

@@ -1,7 +1,7 @@
 //! Đọc câu gõ tự nhiên tiếng Việt và tiếng Anh thành sự kiện lịch: tên, giờ bắt đầu (Unix), độ dài phút, cả ngày.
 
 use crate::data::{Clock, Unix};
-use crate::widget::time::{EVENT_KEEP_DAYS, date_of, day_number, days_in, weekday_of};
+use crate::widget::time::{EVENT_KEEP_DAYS, date_of, day_number, days_in, typed_day, weekday_of};
 
 const DEFAULT_MINUTES: u32 = 60;
 
@@ -30,7 +30,7 @@ enum DateSpec {
     Rel(i64),
     /// Thứ trong tuần (`0` = thứ 2 .. `6` = chủ nhật) và có ghi "tuần sau" không.
     Weekday { wd: u8, next_week: Option<bool> },
-    /// Ngày cụ thể `dd/mm` hoặc `dd/mm/yyyy`.
+    /// Ngày cụ thể `mm/dd` hoặc `mm/dd/yyyy`.
     Dmy { day: u8, month: u8, year: Option<i32> },
     /// Chỉ ghi "ngày dd" (không ghi tháng).
     DayOfMonth(u8),
@@ -80,7 +80,7 @@ pub(crate) fn clock_offset_secs(c: &Clock) -> i64 {
     if (-12 * 3_600..=14 * 3_600).contains(&diff) { diff } else { 7 * 3_600 }
 }
 
-/// Chuỗi phụ cho dòng kết quả trong Start, ví dụ `"Thứ 6, 1/1 lúc 14:00–15:00"`.
+/// Chuỗi phụ cho dòng kết quả trong Start, ví dụ `"Thứ 6, 01/01 lúc 14:00–15:00"`.
 pub fn summary(when: &When, clock: &Clock) -> String {
     let off = clock_offset_secs(clock);
     let local = when.start + off;
@@ -92,7 +92,7 @@ pub fn summary(when: &When, clock: &Clock) -> String {
     let date_part = if crate::lang::english() {
         let month = crate::fmt::month(m);
         if show_year { format!("{wd}, {month} {d}, {y}") } else { format!("{wd}, {month} {d}") }
-    } else if show_year { format!("{wd}, {d}/{m}/{y}") } else { format!("{wd}, {d}/{m}") };
+    } else if show_year { format!("{wd}, {m:02}/{d:02}/{y}") } else { format!("{wd}, {m:02}/{d:02}") };
     if when.all_day {
         crate::tf!("{date_part} · Cả ngày", "{date_part} · All day")
     } else {
@@ -424,8 +424,8 @@ fn parse_slash_date(clean: &str) -> Option<(u8, u8, Option<i32>)> {
         return None;
     }
     let mut parts = clean.split('/');
-    let d: u8 = parts.next()?.parse().ok()?;
-    let m: u8 = parts.next()?.parse().ok()?;
+    let a: u8 = parts.next()?.parse().ok()?;
+    let b: u8 = parts.next()?.parse().ok()?;
     let y: Option<i32> = match parts.next() {
         Some(ys) => {
             if ys.len() != 4 {
@@ -439,13 +439,10 @@ fn parse_slash_date(clean: &str) -> Option<(u8, u8, Option<i32>)> {
         }
         None => None,
     };
-    if parts.next().is_some() || !(1..=12).contains(&m) || d == 0 {
+    if parts.next().is_some() {
         return None;
     }
-    let max_d = days_in(y.unwrap_or(2024), m);
-    if d > max_d {
-        return None;
-    }
+    let (d, m) = typed_day(a, b, y.unwrap_or(2024))?;
     Some((d, m, y))
 }
 
@@ -1178,9 +1175,9 @@ mod tests {
     #[test]
     fn summary_formats_start_subtitle_as_expected() {
         let w = When { title: "họp nhóm".into(), start: local_unix(2027, 1, 1, 14, 0), minutes: 60, all_day: false };
-        assert_eq!(summary(&w, &clock()), "Thứ 6, 1/1 lúc 14:00–15:00");
+        assert_eq!(summary(&w, &clock()), "Thứ 6, 01/01 lúc 14:00–15:00");
         let all = When { title: "nghỉ lễ".into(), start: local_unix(2027, 1, 1, 0, 0), minutes: 0, all_day: true };
-        assert_eq!(summary(&all, &clock()), "Thứ 6, 1/1 · Cả ngày");
+        assert_eq!(summary(&all, &clock()), "Thứ 6, 01/01 · Cả ngày");
     }
 
     #[test]
@@ -1273,8 +1270,9 @@ mod tests {
             ("họp t2 tuần tới 9h", Some(("họp", 4, 900, 60))),
             ("trực 12h30 đêm nay", Some(("trực", 1, 30, 60))),
             ("họp 1/1/2026", None),
-            ("họp 1/11/2026", Some(("họp", -60, 0, 0))),
+            ("họp 11/1/2026", Some(("họp", -60, 0, 0))),
             ("họp 31/10/2026 23h55", None),
+            ("họp 2/3/2027 8h", Some(("họp", 34, 800, 60))),
             ("họp 31/6 mai", None),
             ("họp 0/1 8h", None),
             ("họp ngày 32 8h", None),

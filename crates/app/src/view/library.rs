@@ -294,7 +294,7 @@ fn day_label(cx: &Cx, date: i64, n: u32) -> String {
         _ => tf!("{n} commit", "{n} commits"),
     };
     let month = fmt::month(m);
-    let mut label = tf!("{weekday}, {d:02}/{m:02}/{y} · {count}", "{weekday}, {month} {d}, {y} · {count}");
+    let mut label = tf!("{weekday}, {m:02}/{d:02}/{y} · {count}", "{weekday}, {month} {d}, {y} · {count}");
     if let Some(top) = cx.app.coding.commits.top.get(&date) {
         let names = top.iter().take(2).map(|(name, count)| {
             let mut short: String = name.chars().take(12).collect();

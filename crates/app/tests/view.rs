@@ -1205,13 +1205,13 @@ fn status_reflects_battery_net_mute_and_date() {
     app.pill = Pill::Date;
     let cx = Cx::new(&app, 0, &ink);
     let st_idle = view::cluster(&cx, Cluster::Status);
-    assert!(!collect_text(&st_idle).contains("T5 24/12"), "pill hiện ngày thì cụm trạng thái bỏ ngày");
+    assert!(!collect_text(&st_idle).contains("T5 12/24"), "pill hiện ngày thì cụm trạng thái bỏ ngày");
 
     // Pill hiện nhạc -> cụm trạng thái có ngày.
     let app_music = sample_app(&ink);
     let cx_m = Cx::new(&app_music, 0, &ink);
     let st_music = view::cluster(&cx_m, Cluster::Status);
-    assert!(collect_text(&st_music).contains("T5 24/12"), "pill hiện nhạc thì cụm trạng thái có ngày");
+    assert!(collect_text(&st_music).contains("T5 12/24"), "pill hiện nhạc thì cụm trạng thái có ngày");
 }
 
 #[test]

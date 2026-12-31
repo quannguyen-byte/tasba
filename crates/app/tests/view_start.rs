@@ -217,7 +217,7 @@ fn start_event_and_todo_rows_render_cleanly() {
     act(&mut a, Action::StartType("họp đầu năm 1/1 14h".into()));
     let (node, laid) = view(&ink, &a);
     let w = words(&node, &laid);
-    assert!(w.contains("họp đầu năm") && w.contains("Thứ 6, 1/1 lúc 14:00") && w.contains("Thêm"), "{w}");
+    assert!(w.contains("họp đầu năm") && w.contains("Thứ 6, 01/01 lúc 14:00") && w.contains("Thêm"), "{w}");
     save("start-su-kien", &a, &node, &laid);
 
     let mut b = app(&ink);

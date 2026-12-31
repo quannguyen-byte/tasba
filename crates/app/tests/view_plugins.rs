@@ -8,6 +8,7 @@ use pilune::view::{self, Cluster, Cx};
 use pilune_core::app::App;
 use pilune_core::data::{Clock, Unix};
 use pilune_core::msg::{Action, Card};
+use pilune_core::widget::site::Site;
 use pilune_core::plugin::{IconRef, Now, Spec};
 use pilune_core::sample;
 use pilune_core::widget::{Glyph, Plugin, PluginState, intern};
@@ -378,14 +379,14 @@ fn setup_click_and_failed_check_keep_the_draft_private() {
     let cx = Cx::new(&app, 0, &ink);
     let open = Action::Settings(Do::Plugin(Some("youtube")));
     for (n, open) in [
-        (view::cluster(&cx, Cluster::Widget("youtube")), &Action::YouTube),
+        (view::cluster(&cx, Cluster::Widget("youtube")), &Action::Site(Site::YouTube)),
         (view::card(&cx, &Card::Widget("youtube")), &open),
     ] {
         let laid = layout(&ink, &n, 800., 600.);
         let tree = pilune_ui::hit::build(&n, &laid, (0., 0.), &Default::default());
         assert!(tree.targets.iter().any(|t| t.gesture(Gesture::Click) == Some(open)));
     }
-    assert!(app.on(0, Msg::Do(0, Action::YouTube)).contains(&Effect::YouTube));
+    assert!(app.on(0, Msg::Do(0, Action::Site(Site::YouTube))).contains(&Effect::Site(Site::YouTube)));
     app.on(1, Msg::Do(0, open));
     assert_eq!(app.settings.as_ref().unwrap().tab, Tab::Plugins);
     let run = |app: &mut App, action| app.on(2, Msg::Do(0, Action::Settings(action)));

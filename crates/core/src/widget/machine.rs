@@ -1382,7 +1382,7 @@ fn fmt_started_at(now: &Clock, boot: Unix) -> String {
         let day = day_number(now.year, now.month, now.day) + day_diff;
         let (_, m, d) = date_of(day);
         let weekday = fmt::weekday(weekday_of(day));
-        crate::t!(format!("{hh:02}:{mm:02} {weekday}, {d}/{m}"), format!("{hh:02}:{mm:02} {weekday}, {} {d}", fmt::month(m)))
+        crate::t!(format!("{hh:02}:{mm:02} {weekday}, {m:02}/{d:02}"), format!("{hh:02}:{mm:02} {weekday}, {} {d}", fmt::month(m)))
     }
 }
 

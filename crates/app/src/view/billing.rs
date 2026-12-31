@@ -375,7 +375,7 @@ fn form(cx: &Cx, d: &Draft) -> N {
             .map(i64::from)
             .unwrap_or_else(|| today(cx.app));
         row([
-            field(i, "DD/MM/YYYY"),
+            field(i, if pilune_core::widget::time::month_first() { "MM/DD/YYYY" } else { "DD/MM/YYYY" }),
             row([icon("k-calendar", 16.)])
                 .size(34., 34.)
                 .center()

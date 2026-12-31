@@ -3411,7 +3411,11 @@ impl App {
             Action::InstallUpdate => fx.push(Effect::InstallUpdate),
             Action::Site(site) => {
                 self.set_open(None, fx);
-                fx.push(Effect::Site(site));
+                if site == crate::widget::site::Site::Claude {
+                    self.click_claude(fx);
+                } else {
+                    fx.push(Effect::Site(site));
+                }
             }
             Action::OpenConfig => {
                 self.set_open(None, fx);
@@ -3621,7 +3625,7 @@ impl App {
 
     /// Đang ở trước thì thu nhỏ, không thì đưa lên trước. Bấm lại quá nhanh thì đảo lệnh vừa gửi, vì danh sách
     /// cửa sổ lúc đó còn là của trước cú bấm.
-    fn toggle_window(&mut self, w: &AppWindow, fx: &mut Vec<Effect>) {
+    pub(crate) fn toggle_window(&mut self, w: &AppWindow, fx: &mut Vec<Effect>) {
         const SETTLE_MS: Ms = 1_000;
         let front = match self.state.toggled {
             Some((id, front, at)) if id == w.id && self.now < at + SETTLE_MS => front,
@@ -3685,9 +3689,10 @@ impl App {
         self.switch_sync();
     }
 
-    /// App này đang bị ẩn khỏi thanh.
+    /// App này không đứng trong hàng app: người dùng ẩn nó, hoặc nó đã có nút riêng.
     pub fn is_app_hidden(&self, id: &str) -> bool {
         self.config.apps.hidden.iter().any(|x| x == id)
+            || (self.has_claude_button() && crate::widget::site::is_claude_app(id))
     }
 
     /// Các ô trên thanh sau khi lọc theo màn hình.

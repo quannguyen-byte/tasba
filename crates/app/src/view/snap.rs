@@ -79,7 +79,7 @@ pub fn size_badge(w: i32, h: i32) -> Node<Action> {
 pub fn hint_badge() -> Node<Action> {
     row([
         text(t!("Kéo chọn vùng", "Drag to select"), 13.0, 600).color(WHITE),
-        text(t!("· Bấm chọn cửa sổ · F cả màn hình · Esc thôi", "· Click window · F full screen · Esc cancel"), 13.0, 500).color(MUTED),
+        text(t!("· Bấm chọn cửa sổ · F hoặc bấm vào thanh: cả màn hình · Esc thôi", "· Click window · F or click the bar: full screen · Esc cancel"), 13.0, 500).color(MUTED),
     ])
     .gap(6.0)
     .h(Len::Px(32.0))

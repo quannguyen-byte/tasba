@@ -375,3 +375,21 @@ fn long_settings_pages_split_offscreen_groups() {
         }
     }
 }
+
+/// Nút Claude và các nút trang web đứng vừa bên phải pill trên màn hình 1920, kể cả khi pill đang rộng.
+#[test]
+fn the_claude_button_and_the_sites_fit_a_full_hd_bar() {
+    let ink = Ink::new().unwrap();
+    let mut app = sample::app(&|name| sample_pic(&ink, name));
+    app.config.bar.right = ["claude", "facebook", "tiktok"].map(String::from).into();
+    let cx = Cx::new(&app, 0, &ink);
+    for pill in [180.0, 288.0] {
+        let shown: Vec<_> = view::bar(&cx, 1920.0, pill).into_iter().collect();
+        for (c, r) in &shown {
+            println!("pill {pill}: {c:?} x={:.0} w={:.0}", r.x, r.w);
+        }
+        for id in ["claude", "facebook", "tiktok"] {
+            assert!(shown.iter().any(|(c, _)| *c == Cluster::Widget(id)), "{id} với pill {pill}");
+        }
+    }
+}

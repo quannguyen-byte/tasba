@@ -2615,7 +2615,19 @@ impl Shell {
         self.pop_on = None;
         let screens: Vec<Screen> = self.monitors.iter().map(|m| m.screen.clone()).collect();
         let own = self.own_hwnds();
-        let captured = match pilune_platform::snap::capture_all(&screens, &own) {
+        // Ảnh cả màn hình phải có thanh và pill. Bảng hay tin nhắn đang mở từ pill thì vẫn không lọt vào ảnh.
+        let resting = f32::from(self.app.bar_size(true)) + 1.0;
+        let shown: Vec<WindowId> = self
+            .monitors
+            .iter()
+            .flat_map(|m| {
+                let pill = (m.pill_rect.h <= resting || m.pill_rect.w <= resting).then(|| m.pill.hwnd().0 as isize);
+                [Some(m.bar.hwnd().0 as isize), pill]
+            })
+            .flatten()
+            .collect();
+        let hidden: Vec<WindowId> = own.iter().copied().filter(|id| !shown.contains(id)).collect();
+        let captured = match pilune_platform::snap::capture_all(&screens, &hidden) {
             Ok(c) => c,
             Err(e) => {
                 self.files.log("screenshot", &e.to_string());

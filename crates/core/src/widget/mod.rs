@@ -433,6 +433,7 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("messages", label("Tin nhắn", "Messages"), Group::Online, "f-chat", label("Tin mới từ Zalo, Messenger, WhatsApp, Telegram và các app chat", "New messages from Zalo, Messenger, WhatsApp, Telegram and more")),
     info("facebook", "Facebook", Group::Online, "m-sub-facebook", label("Bấm để mở Facebook trong cửa sổ riêng, bấm nữa để ẩn", "Click to open Facebook in its own window, click again to hide")).net("facebook.com"),
     info("tiktok", "TikTok", Group::Online, "m-sub-tiktok", label("Bấm để mở TikTok trong cửa sổ riêng, bấm nữa để ẩn", "Click to open TikTok in its own window, click again to hide")).net("tiktok.com"),
+    info("claude", "Claude", Group::Work, "m-claude", label("Bấm để mở app Claude, bấm nữa để thu xuống. App không nằm trong hàng ứng dụng chung nữa", "Click to open the Claude app, click again to minimize it. It leaves the shared app row")),
 ]);
 
 pub fn find(id: &str) -> Option<&'static Info> {

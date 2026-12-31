@@ -59,6 +59,7 @@ fn site_mark(site: Site, size: f32) -> Node<Action> {
         // Chữ f là phần khoét, nên nền trắng lộ ra thành chữ. Nền nhỏ hơn một chút để không viền trắng quanh mép.
         Site::Facebook => ("m-sub-facebook", 1.0, Color::rgb(0x0866ff), WHITE),
         Site::TikTok => ("m-sub-tiktok", 0.6, WHITE, Color::rgb(0x000000)),
+        Site::Claude => ("m-claude", 0.66, WHITE, Color::rgb(0xd97757)),
     };
     if site == Site::Facebook {
         let plate = row(Vec::new()).size(size - 3.0, size - 3.0).bg(back).radius(size * 0.5);
@@ -97,7 +98,9 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
     let site = Site::of(id);
     if let Some(site) = site {
         // Đây là nút mở cửa sổ, số người đăng ký YouTube chỉ hiện trong bảng.
-        kids = vec![site_mark(site, 18.0), text(site.name(), 14.5, 600)];
+        let mark = site_mark(site, 18.0);
+        let waiting = site == Site::Claude && cx.app.claude_waiting();
+        kids = vec![if waiting { super::with_new_mark(mark, 18.0) } else { mark }, text(site.name(), 14.5, 600)];
     } else {
         kids.extend(face.chip.iter().enumerate().map(|(i, b)| bit(cx, id, i, b)));
     }

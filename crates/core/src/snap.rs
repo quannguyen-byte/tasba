@@ -1086,11 +1086,13 @@ impl SelectionState {
             .map_or(1.0, |m| m.scale.max(1.0))
     }
 
+    /// Cửa sổ dưới con trỏ. Chỗ không có cửa sổ, như thanh hay hình nền, là cả màn hình đó.
     fn window_at(&self, x: i32, y: i32) -> Option<Rect> {
         self.windows
             .iter()
             .find(|w| rect_contains(w.rect, x, y))
             .and_then(|w| rect_intersect(w.rect, self.bounds))
+            .or_else(|| self.monitor_at(x, y).map(|m| m.rect))
     }
 }
 
@@ -1384,6 +1386,14 @@ mod tests {
         assert!(st.pointer_up(-1200, 300));
         assert_eq!(st.phase, Phase::Editing);
         assert_eq!(st.region, Some(Rect { x: -1600, y: 100, w: 800, h: 600 }));
+
+        // Bấm chỗ không có cửa sổ, như thanh hay hình nền: lấy trọn màn hình đó.
+        let mut bare = SelectionState::new(vec![mon(0, 0, 1920, 1080, 1.0)], vec![WindowBox { hwnd: 3, rect: Rect { x: 0, y: 0, w: 1920, h: 1024 } }]);
+        bare.pointer_move(900, 1050);
+        assert_eq!(bare.active_rect(), Some(Rect { x: 0, y: 0, w: 1920, h: 1080 }));
+        bare.pointer_down(900, 1050);
+        assert!(bare.pointer_up(900, 1050));
+        assert_eq!(bare.region, Some(Rect { x: 0, y: 0, w: 1920, h: 1080 }));
 
         // Kéo ngược từ dưới-phải lên trên-trái qua ranh giới hai màn hình.
         let mut st2 = SelectionState::new(

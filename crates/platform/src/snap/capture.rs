@@ -365,9 +365,9 @@ pub fn capture_region(r: Rect) -> Result<Bitmap> {
     }
 }
 
-/// Đóng băng ảnh của mọi màn hình. Không để lộ khung của chính Pilune.
-pub fn capture_all(screens: &[Screen], own_hwnds: &[WindowId]) -> Result<Vec<CapturedScreen>> {
-    let _guard = ExcludeGuard::enter(own_hwnds);
+/// Đóng băng ảnh của mọi màn hình, trừ các cửa sổ trong `hidden`.
+pub fn capture_all(screens: &[Screen], hidden: &[WindowId]) -> Result<Vec<CapturedScreen>> {
+    let _guard = ExcludeGuard::enter(hidden);
     let mut out = Vec::with_capacity(screens.len());
     for screen in screens {
         let (bitmap, backend) = match capture_monitor_wgc(screen) {

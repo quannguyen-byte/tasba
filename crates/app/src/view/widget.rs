@@ -97,10 +97,11 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
     }
     let site = Site::of(id);
     if let Some(site) = site {
-        // Đây là nút mở cửa sổ, số người đăng ký YouTube chỉ hiện trong bảng.
-        let mark = site_mark(site, 18.0);
+        // Đây là nút mở cửa sổ nên chỉ có icon. Tên nằm ở nhãn của nút.
+        const SIDE: f32 = 22.0;
+        let mark = site_mark(site, SIDE);
         let waiting = site == Site::Claude && cx.app.claude_waiting();
-        kids = vec![if waiting { super::with_new_mark(mark, 18.0) } else { mark }, text(site.name(), 14.5, 600)];
+        kids = vec![if waiting { super::with_new_mark(mark, SIDE) } else { mark }];
     } else {
         kids.extend(face.chip.iter().enumerate().map(|(i, b)| bit(cx, id, i, b)));
     }

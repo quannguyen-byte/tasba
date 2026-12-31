@@ -389,7 +389,8 @@ fn the_claude_button_and_the_sites_fit_a_full_hd_bar() {
             println!("pill {pill}: {c:?} x={:.0} w={:.0}", r.x, r.w);
         }
         for id in ["claude", "facebook", "tiktok"] {
-            assert!(shown.iter().any(|(c, _)| *c == Cluster::Widget(id)), "{id} với pill {pill}");
+            // Chỉ có icon, không có chữ tên.
+            assert!(shown.iter().any(|(c, r)| *c == Cluster::Widget(id) && r.w < 60.0), "{id} với pill {pill}");
         }
     }
 }
